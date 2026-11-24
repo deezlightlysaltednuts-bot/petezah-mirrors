@@ -34,6 +34,15 @@
       ? document.createElementNS(ns, tagName, options)
       : originalCreateElement(tagName, options);
   };
+  if (typeof window !== "undefined" && !window.motion) {
+    try {
+      window.motion = new Proxy({}, {
+        get: function(target, prop) {
+          return prop === "div" || prop === "button" || prop === "span" ? prop : "div";
+        }
+      });
+    } catch(e) {}
+  }
 })();
 var cdnBase = (function() {
     var h = location.href;
@@ -49,7 +58,7 @@ var cdnBase = (function() {
   b.href = cdnBase;
   document.head.appendChild(b);
 var l=document.createElement('link');l.rel='stylesheet';l.crossOrigin='';l.href=cdnBase + "assets/index-vXLkAYGP.css?v=24-11-2026";document.head.appendChild(l);
-var s=document.createElement('script');s.type='module';s.crossOrigin='';s.src=cdnBase + "assets/index-BSmNc3al.js?v=24-11-2026";document.body.appendChild(s);
+var s=document.createElement('script');s.type='module';s.crossOrigin='';s.src=cdnBase + "assets/index-DefMNFxE.js?v=24-11-2026";document.body.appendChild(s);
 var m=document.createElement('script');m.src=cdnBase + "m4thx/index.js?v=24-11-2026";document.body.appendChild(m);
 var c=document.createElement('script');c.src=cdnBase + "q9vx/sj.all.js?v=24-11-2026";document.body.appendChild(c);
       ]]></script>

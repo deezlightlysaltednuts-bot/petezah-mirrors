@@ -12,11 +12,11 @@
       (function() {
         var ua = navigator.userAgent;
         var isIPad = /iPad|Macintosh/i.test(ua) && (navigator.maxTouchPoints > 1 || /iPad/i.test(ua));
-        var isIOS = /iPhone|iPod/.test(ua) || isIPad;
+        var isIOS = /iPhone|iPod|CriOS/i.test(ua) || isIPad;
         window.__IS_IPAD_OR_IOS__ = isIOS;
 
         if (isIOS) {
-          console.log("[PeteZah] iPadOS WebKit detected: operating in iPad Cloud Browser mode.");
+          console.log("[PeteZah] iPadOS / iOS WebKit detected: operating in iPad Cloud Browser mode.");
           // Suppress WebAssembly engine error traps from polluting iPad screen
           window.addEventListener("error", function(e) {
             if (e && e.message && /WebAssembly|wasm|Suspending|RangeError|out of memory/i.test(e.message)) {
@@ -147,6 +147,9 @@
               <button id="start-btn" type="button" class="start-btn">
                 Launch Firefox
               </button>
+              <button id="start-cloud-btn" type="button" class="start-btn" style="background:linear-gradient(135deg, #0284c7, #0369a1); border:1px solid #38bdf8; margin-top:8px;">
+                🚀 Launch Cloud Browser (Zero Flags)
+              </button>
               <p id="jspi-note" class="jspi-note" hidden></p>
               <details class="advanced">
                 <summary>Advanced options</summary>
@@ -188,7 +191,217 @@
       </main>
     </section>
     <canvas id="screen" width="1024" height="768" tabindex="0"></canvas>
+
+    <!-- PeteZah iPad & Locked-Down Cloud Browser UI -->
+    <div id="ipad-cloud-browser" style="display:none; position:fixed; inset:0; z-index:99999; flex-direction:column; background:#080d1a; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+      <!-- Navigation Bar -->
+      <header style="height:54px; background:#0e1726; border-bottom:1px solid rgba(255,255,255,0.12); display:flex; align-items:center; padding:0 12px; gap:8px; box-shadow:0 4px 12px rgba(0,0,0,0.3);">
+        <button id="icb-back" style="width:34px; height:34px; border-radius:8px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); color:#fff; font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center;" title="Back">‹</button>
+        <button id="icb-forward" style="width:34px; height:34px; border-radius:8px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); color:#fff; font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center;" title="Forward">›</button>
+        <button id="icb-reload" style="width:34px; height:34px; border-radius:8px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); color:#fff; font-size:15px; cursor:pointer; display:flex; align-items:center; justify-content:center;" title="Reload">↻</button>
+        <button id="icb-home" style="width:34px; height:34px; border-radius:8px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); color:#fff; font-size:15px; cursor:pointer; display:flex; align-items:center; justify-content:center;" title="Home">🏠</button>
+        
+        <form id="icb-form" style="flex:1; position:relative; display:flex; align-items:center; margin:0;" onsubmit="return false;">
+          <span style="position:absolute; left:12px; font-size:13px; opacity:0.6; pointer-events:none;">🛡️</span>
+          <input id="icb-url" type="text" placeholder="Search Google or enter web address (e.g. youtube.com, discord.com)..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+            style="width:100%; height:38px; background:#1e293b; color:#fff; border:1px solid rgba(255,255,255,0.18); border-radius:20px; padding:0 60px 0 36px; font-size:14px; outline:none; box-sizing:border-box;" />
+          <button id="icb-go" type="submit" style="position:absolute; right:6px; background:#38bdf8; border:none; border-radius:15px; color:#0f172a; font-size:12px; font-weight:700; height:28px; padding:0 12px; cursor:pointer;">Go</button>
+        </form>
+
+        <button id="icb-fullscreen" style="width:34px; height:34px; border-radius:8px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); color:#fff; font-size:14px; cursor:pointer; display:flex; align-items:center; justify-content:center;" title="Toggle Fullscreen">⛶</button>
+        <button id="icb-close" style="padding:0 12px; height:34px; border-radius:8px; background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.3); color:#fca5a5; font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap;">✕ Exit</button>
+      </header>
+
+      <!-- Viewport -->
+      <div style="flex:1; position:relative; width:100%; height:calc(100% - 54px); overflow:hidden;">
+        <iframe id="icb-frame" src="about:blank" style="width:100%; height:100%; border:none; background:#fff;" allow="fullscreen; autoplay; clipboard-read; clipboard-write; encrypted-media"></iframe>
+        
+        <!-- Home / Speed Dial Screen -->
+        <div id="icb-home-screen" style="position:absolute; inset:0; background:#080d1a; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center; overflow-y:auto; z-index:10;">
+          <div style="max-width:540px; width:100%; display:flex; flex-direction:column; align-items:center;">
+            <div style="width:64px; height:64px; border-radius:18px; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.3); display:flex; align-items:center; justify-content:center; margin-bottom:16px;">
+              <span style="font-size:32px;">🌐</span>
+            </div>
+            <h2 style="margin:0 0 8px 0; font-size:24px; font-weight:800; color:#fff; letter-spacing:-0.5px;">PeteZah iPad Cloud Browser</h2>
+            <p style="margin:0 0 24px 0; font-size:13px; color:#94a3b8; line-height:1.5;">100% unblocked, zero-install web browser. Works on all school iPads, iPhones, and locked-down browsers with zero WebAssembly crashes.</p>
+            
+            <!-- Quick Dial Grid -->
+            <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; width:100%; margin-bottom:24px;">
+              <button class="icb-quick" data-url="https://www.google.com" style="display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 8px; border-radius:12px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:#fff; cursor:pointer;">
+                <span style="font-size:20px;">🔍</span>
+                <span style="font-size:11px; font-weight:600;">Google</span>
+              </button>
+              <button class="icb-quick" data-url="https://www.youtube.com" style="display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 8px; border-radius:12px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:#fff; cursor:pointer;">
+                <span style="font-size:20px;">▶️</span>
+                <span style="font-size:11px; font-weight:600;">YouTube</span>
+              </button>
+              <button class="icb-quick" data-url="https://discord.com/app" style="display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 8px; border-radius:12px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:#fff; cursor:pointer;">
+                <span style="font-size:20px;">💬</span>
+                <span style="font-size:11px; font-weight:600;">Discord</span>
+              </button>
+              <button class="icb-quick" data-url="https://www.reddit.com" style="display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 8px; border-radius:12px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:#fff; cursor:pointer;">
+                <span style="font-size:20px;">🤖</span>
+                <span style="font-size:11px; font-weight:600;">Reddit</span>
+              </button>
+              <button class="icb-quick" data-url="https://www.wikipedia.org" style="display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 8px; border-radius:12px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:#fff; cursor:pointer;">
+                <span style="font-size:20px;">📚</span>
+                <span style="font-size:11px; font-weight:600;">Wikipedia</span>
+              </button>
+              <button class="icb-quick" data-url="https://github.com" style="display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 8px; border-radius:12px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:#fff; cursor:pointer;">
+                <span style="font-size:20px;">🐙</span>
+                <span style="font-size:11px; font-weight:600;">GitHub</span>
+              </button>
+              <button class="icb-quick" data-url="https://poki.com" style="display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 8px; border-radius:12px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:#fff; cursor:pointer;">
+                <span style="font-size:20px;">🎮</span>
+                <span style="font-size:11px; font-weight:600;">Poki</span>
+              </button>
+              <button class="icb-quick" data-url="https://www.crazygames.com" style="display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 8px; border-radius:12px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:#fff; cursor:pointer;">
+                <span style="font-size:20px;">🕹️</span>
+                <span style="font-size:11px; font-weight:600;">CrazyGames</span>
+              </button>
+            </div>
+
+            <div style="padding:10px 16px; border-radius:10px; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.2); font-size:12px; color:#38bdf8; display:flex; align-items:center; gap:8px;">
+              <span>⚡</span>
+              <span>Encrypted Scramjet WebSocket Proxy Active</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <script>
+      // Proxy URL Encoder for Scramjet
+      function encodeProxyUrl(url) {
+        var k = "hypestudy_px_k1";
+        var x = "";
+        for (var i = 0; i < url.length; i++) {
+          x += String.fromCharCode(url.charCodeAt(i) ^ k.charCodeAt(i % k.length));
+        }
+        var A = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+        var o = "";
+        for (var j = 0; j < x.length; j++) {
+          var c = x.charCodeAt(j);
+          o += A[(c >> 12) & 63] + A[(c >> 6) & 63] + A[c & 63];
+        }
+        var isCdn = /jsdelivr|statically|github\.io/i.test(location.hostname);
+        var base = isCdn ? "https://petezah-ochre.vercel.app" : "";
+        return base + "/afsd123k2/" + o;
+      }
+
+      function launchIpadBrowser(initialUrl) {
+        var b = document.getElementById("ipad-cloud-browser");
+        var splash = document.getElementById("splash");
+        if (splash) splash.style.display = "none";
+        if (b) {
+          b.style.display = "flex";
+          if (initialUrl) {
+            loadIpadUrl(initialUrl);
+          }
+        }
+      }
+
+      function loadIpadUrl(raw) {
+        if (!raw) return;
+        var url = raw.trim();
+        if (!url) return;
+        if (!/^https?:\/\//i.test(url)) {
+          if (url.indexOf(".") !== -1 && url.indexOf(" ") === -1) {
+            url = "https://" + url;
+          } else {
+            url = "https://www.google.com/search?q=" + encodeURIComponent(url);
+          }
+        }
+        var input = document.getElementById("icb-url");
+        if (input) input.value = url;
+        var homeScreen = document.getElementById("icb-home-screen");
+        if (homeScreen) homeScreen.style.display = "none";
+        var frame = document.getElementById("icb-frame");
+        if (frame) {
+          frame.src = encodeProxyUrl(url);
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", function() {
+        var form = document.getElementById("icb-form");
+        var input = document.getElementById("icb-url");
+        var homeScreen = document.getElementById("icb-home-screen");
+        var frame = document.getElementById("icb-frame");
+
+        if (form && input) {
+          form.addEventListener("submit", function(e) {
+            e.preventDefault();
+            loadIpadUrl(input.value);
+          });
+        }
+
+        var backBtn = document.getElementById("icb-back");
+        if (backBtn) {
+          backBtn.addEventListener("click", function() {
+            try { frame.contentWindow.history.back(); } catch(e) {}
+          });
+        }
+
+        var fwdBtn = document.getElementById("icb-forward");
+        if (fwdBtn) {
+          fwdBtn.addEventListener("click", function() {
+            try { frame.contentWindow.history.forward(); } catch(e) {}
+          });
+        }
+
+        var reloadBtn = document.getElementById("icb-reload");
+        if (reloadBtn) {
+          reloadBtn.addEventListener("click", function() {
+            try { frame.contentWindow.location.reload(); } catch(e) { frame.src = frame.src; }
+          });
+        }
+
+        var homeBtn = document.getElementById("icb-home");
+        if (homeBtn) {
+          homeBtn.addEventListener("click", function() {
+            if (homeScreen) homeScreen.style.display = "flex";
+            if (input) input.value = "";
+            if (frame) frame.src = "about:blank";
+          });
+        }
+
+        var fsBtn = document.getElementById("icb-fullscreen");
+        if (fsBtn) {
+          fsBtn.addEventListener("click", function() {
+            if (!document.fullscreenElement) {
+              document.documentElement.requestFullscreen().catch(function() {});
+            } else {
+              document.exitFullscreen().catch(function() {});
+            }
+          });
+        }
+
+        var closeBtn = document.getElementById("icb-close");
+        if (closeBtn) {
+          closeBtn.addEventListener("click", function() {
+            var b = document.getElementById("ipad-cloud-browser");
+            var splash = document.getElementById("splash");
+            if (b) b.style.display = "none";
+            if (splash) splash.style.display = "";
+          });
+        }
+
+        var quickBtns = document.querySelectorAll(".icb-quick");
+        quickBtns.forEach(function(btn) {
+          btn.addEventListener("click", function() {
+            var target = btn.getAttribute("data-url");
+            if (target) loadIpadUrl(target);
+          });
+        });
+
+        var cloudBtn = document.getElementById("start-cloud-btn");
+        if (cloudBtn) {
+          cloudBtn.addEventListener("click", function() {
+            launchIpadBrowser();
+          });
+        }
+      });
+
       (function() {
         const isNativeJSPI = (function() {
           try {

@@ -145,18 +145,6 @@
       "via": "fg"
     },
     {
-      "id": "sandstone",
-      "label": "Sandstone",
-      "url": "/games/ubg/sandstone.html",
-      "imageUrl": "/storage/images/games/sandstone.png",
-      "categories": [
-        "Action",
-        "Arcade",
-        "Casual"
-      ],
-      "via": "fg"
-    },
-    {
       "id": "intellisphere",
       "label": "Intellisphere",
       "url": "/games/ubg/intellisphere.html",

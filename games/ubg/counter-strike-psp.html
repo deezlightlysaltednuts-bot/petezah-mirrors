@@ -178,7 +178,7 @@
 
   <iframe
     id="game-frame"
-    src="https://starknightt.github.io/counter-strike-in-browser/"
+    src="https://cdn.jsdelivr.net/gh/starknightt/counter-strike-in-browser@master/index.html"
     allow="autoplay; fullscreen; pointer-lock; camera; microphone; gamepad; keyboard-map; clipboard-read; clipboard-write"
     allowfullscreen>
   </iframe>
@@ -225,7 +225,7 @@ docker run -d -p 27016:27016/tcp -p 27018:27018/udp \<br>
 
     function switchVersion(type) {
       if (type === 'dust2') {
-        frame.src = 'https://starknightt.github.io/counter-strike-in-browser/';
+        frame.src = 'https://cdn.jsdelivr.net/gh/starknightt/counter-strike-in-browser@master/index.html';
         btnDust2.classList.add('active');
         btnCsjs.classList.remove('active');
       } else if (type === 'csjs') {

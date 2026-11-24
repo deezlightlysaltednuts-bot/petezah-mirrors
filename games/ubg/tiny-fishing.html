@@ -1,30 +1,57 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Game | PeteZah</title>
+  <base href="https://bait.hbmc.net/games/tiny-fishing/">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta http-equiv="pragma" content="no-cache">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta charset="utf-8">
+  <title>Tiny Fishing | PeteZah</title>
   <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body {
-      margin: 0;
-      padding: 0;
+      background: #000;
+      color: #cccccc;
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    iframe {
-      position: fixed;
-      top: 0;
-      left: 0;
+    #gm4html5_div_id {
       width: 100vw;
       height: 100vh;
-      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    canvas {
+      image-rendering: optimizeSpeed;
+      -webkit-interpolation-mode: nearest-neighbor;
+      touch-action: none;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
     }
   </style>
-  <style>html,body{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overflow:hidden;width:100%;height:100%;margin:0;padding:0;}#unity-mobile-warning,.unity-mobile-warning{display:none!important;}</style>
+  <script>
+    if (!Number.isNaN && window.isNaN) Number.isNaN = isNaN;
+  </script>
 </head>
 <body>
-  <iframe src="https://bait.hbmc.net/games/tiny-fishing/index.html" allow="autoplay; fullscreen; pointer-lock; camera; microphone; gamepad; keyboard-map; clipboard-read; clipboard-write" allowfullscreen></iframe>
+  <div class="gm4html5_div_class" id="gm4html5_div_id">
+    <canvas id="canvas" width="640" height="360">
+      <p>Your browser doesn't support HTML5 canvas.</p>
+    </canvas>
+  </div>
+  <script type="text/javascript" src="html5game/TinyFishing.js"></script>
+  <script>
+    if (!window.AudioContext && !window.webkitAudioContext) g_WebAudioContext = {};
+    if (typeof GameMaker_Init === "function") GameMaker_Init();
+    if (!window.AudioContext && !window.webkitAudioContext) g_WebAudioContext = null;
+  </script>
 </body>
 </html>

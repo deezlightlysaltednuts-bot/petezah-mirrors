@@ -32,6 +32,17 @@ html, body {
   <style>html,body{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overflow:hidden;width:100%;height:100%;margin:0;padding:0;}#unity-mobile-warning,.unity-mobile-warning{display:none!important;}</style>
 </head>
 <body class="dark">
+<div id="pz-loading-overlay" style="position:fixed;inset:0;background:#0c121e;z-index:999999;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#fff;">
+  <div style="width:48px;height:48px;border:3px solid rgba(255,255,255,0.12);border-top-color:#38bdf8;border-radius:50%;animation:pz-spin 0.8s linear infinite;margin-bottom:18px;"></div>
+  <div style="font-size:18px;font-weight:700;letter-spacing:0.5px;color:#f1f5f9;margin-bottom:6px;">Dig Out of Prison</div>
+  <div id="pz-status-text" style="font-size:13px;color:#94a3b8;margin-bottom:16px;">Loading game engine & assets...</div>
+  <div style="width:240px;height:6px;background:rgba(255,255,255,0.1);border-radius:999px;overflow:hidden;">
+    <div id="pz-loading-bar" style="width:15%;height:100%;background:linear-gradient(90deg,#0284c7,#38bdf8);border-radius:999px;transition:width 0.25s ease;"></div>
+  </div>
+</div>
+<style>
+  @keyframes pz-spin { to { transform: rotate(360deg); } }
+</style>
 <div id="unity-container" class="unity-desktop">
 <canvas id="unity-canvas" tabindex="-1"></canvas>
 </div>
@@ -70,7 +81,13 @@ const dataParts = [
     ];
 
     async function mergeAndGetUrl(urls) {
+        const statusEl = document.getElementById('pz-status-text');
+        const barEl = document.getElementById('pz-loading-bar');
+        if (statusEl) statusEl.textContent = "Downloading game packages...";
+        if (barEl) barEl.style.width = "35%";
         const buffers = await Promise.all(urls.map(url => fetch(url).then(r => r.arrayBuffer())));
+        if (statusEl) statusEl.textContent = "Unpacking WebGL binary...";
+        if (barEl) barEl.style.width = "65%";
         const blob = new Blob(buffers);
         return URL.createObjectURL(blob);
     }
@@ -204,20 +221,28 @@ const dataParts = [
                 progressBarEmpty.style.display = "";
                 const adjustedProgress = Math.max(progress, 0.05);
                 progressBarFull.style.width = `${100 * adjustedProgress}%`;
+                const barEl = document.getElementById('pz-loading-bar');
+                const statusEl = document.getElementById('pz-status-text');
+                if (barEl) barEl.style.width = `${Math.round(65 + adjustedProgress * 35)}%`;
+                if (statusEl) statusEl.textContent = `Starting game (${Math.round(adjustedProgress * 100)}%)...`;
             }).then((unityInstance) => {
                 ygGameInstance = unityInstance;
                 loadingCover.style.background = "";
                 loadingCover.style.display = "none";
+                const pzOverlay = document.getElementById('pz-loading-overlay');
+                if (pzOverlay) {
+                    pzOverlay.style.transition = "opacity 0.4s ease";
+                    pzOverlay.style.opacity = "0";
+                    setTimeout(() => pzOverlay.remove(), 400);
+                }
             }).catch((message) => {
                 console.error(message);
             });
         };
         
         InstallBlurFocusBlocker();
-        InitYSDK();
-        
-        if (IsLocalHost() || syncInit)
-            StartUnityInstance_IfUnloaded();
+        StartUnityInstance_IfUnloaded();
+        InitYSDK().catch(() => {});
     };
 
     function StartUnityInstance_IfUnloaded() {

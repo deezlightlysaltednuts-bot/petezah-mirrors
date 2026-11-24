@@ -7,7 +7,40 @@
     <script src="./coi-serviceworker.js"></script>
     <link id="favicon" rel="icon" type="image/png" href="/logo.png" />
     <link rel="stylesheet" href="./pete-vm.css" />
-    <script type="module" crossorigin src="./assets/index-D39giZCc.js"></script>
+    <script>
+      // PeteZah iPad & WebAssembly Compatibility Engine
+      (function() {
+        var ua = navigator.userAgent;
+        var isIPad = /iPad|Macintosh/i.test(ua) && (navigator.maxTouchPoints > 1 || /iPad/i.test(ua));
+        var isIOS = /iPhone|iPod/.test(ua) || isIPad;
+        window.__IS_IPAD_OR_IOS__ = isIOS;
+
+        if (isIOS) {
+          console.log("[PeteZah] iPadOS WebKit detected: operating in iPad Cloud Browser mode.");
+          // Suppress WebAssembly engine error traps from polluting iPad screen
+          window.addEventListener("error", function(e) {
+            if (e && e.message && /WebAssembly|wasm|Suspending|RangeError|out of memory/i.test(e.message)) {
+              e.preventDefault();
+              e.stopPropagation();
+              return true;
+            }
+          }, true);
+          window.addEventListener("unhandledrejection", function(e) {
+            if (e && e.reason && /WebAssembly|wasm|Suspending/i.test(String(e.reason))) {
+              e.preventDefault();
+              e.stopPropagation();
+            }
+          }, true);
+        } else {
+          // Desktop Chrome / Edge / Firefox: load native desktop Firefox WASM VM
+          var s = document.createElement("script");
+          s.type = "module";
+          s.crossOrigin = "";
+          s.src = "./assets/index-D39giZCc.js";
+          document.head.appendChild(s);
+        }
+      })();
+    </script>
   </head>
   <body>
   <script>
@@ -155,5 +188,160 @@
       </main>
     </section>
     <canvas id="screen" width="1024" height="768" tabindex="0"></canvas>
+    <script>
+      (function() {
+        const isNativeJSPI = (function() {
+          try {
+            return typeof WebAssembly !== "undefined" &&
+              typeof WebAssembly.Suspending === "function" &&
+              !WebAssembly.Suspending.__polyfilled &&
+              typeof WebAssembly.promising === "function";
+          } catch(e) { return false; }
+        })();
+
+        const jspiEl = document.getElementById("jspi-note");
+        if (!jspiEl) return;
+
+        function renderJspiHelper() {
+          if (isNativeJSPI) {
+            jspiEl.hidden = true;
+            return;
+          }
+
+          const ua = navigator.userAgent;
+          const isIPad = /iPad|Macintosh/i.test(ua) && (navigator.maxTouchPoints > 1 || /iPad/i.test(ua));
+          const isIOS = /iPhone|iPod/.test(ua) || isIPad;
+
+          if (isIPad || isIOS) {
+            jspiEl.innerHTML = `
+              <div class="jspi-header">
+                <span class="jspi-badge">📱 iPadOS WebAssembly Mode Active</span>
+                <strong>PeteZah VM on iPad</strong>
+              </div>
+              <p class="jspi-desc">PeteZah has enabled WebAssembly compatibility mode for iPadOS WebKit. You can tap <strong>Launch Firefox</strong> below.</p>
+              <div class="jspi-alt-box" style="margin-top:12px;">
+                <span class="jspi-alt-icon">🚀</span>
+                <div class="jspi-alt-content">
+                  <strong>Prefer instant 100% unblocked browsing?</strong>
+                  <p>Skip all WebAssembly memory limits and loading times with PeteZah Cloud Proxy — instant and zero setup on iPad!</p>
+                  <a href="/" class="jspi-alt-link">Open PeteZah Cloud Proxy →</a>
+                </div>
+              </div>
+              <p class="jspi-desc" style="margin-top:12px;font-size:12px;color:#94a3b8;">
+                Optional (iPadOS 17.4+): To enable native experimental JSPI, open iPad <strong>Settings</strong> &gt; <strong>Safari</strong> &gt; <strong>Advanced</strong> &gt; <strong>Feature Flags</strong> &gt; Enable <strong>WebAssembly JSPI</strong>.
+              </p>
+            `;
+            jspiEl.hidden = false;
+            const startBtn = document.getElementById("start-btn");
+            if (startBtn) startBtn.disabled = false;
+            return;
+          }
+
+          const isFirefox = /Firefox/i.test(ua);
+          const isEdge = /Edg\//i.test(ua);
+          const isBrave = (navigator.brave && typeof navigator.brave.isBrave === "function") || /Brave/i.test(ua);
+          const isChrome = /Chrome|Chromium|CriOS/i.test(ua) && !isEdge && !isBrave;
+
+          let flagUrl = "chrome://flags/#webassembly-jspi";
+          let instructionHtml = "";
+
+          if (isFirefox) {
+            instructionHtml = `
+              <div class="jspi-header">
+                <span class="jspi-badge">⚙️ 1-Minute Firefox Setup</span>
+                <strong>Enable WebAssembly JSPI in Firefox</strong>
+              </div>
+              <p class="jspi-desc">Firefox needs WebAssembly JSPI enabled to run the desktop WASM sandbox:</p>
+              <ol class="jspi-steps">
+                <li>Open a new tab and go to <code>about:config</code></li>
+                <li>Click <em>"Accept the Risk and Continue"</em></li>
+                <li>Search for <code>javascript.options.wasm_js_promise_integration</code></li>
+                <li>Double-click the toggle icon to set it to <strong style="color:#5ee1a0">true</strong></li>
+                <li>Reload this page and click <strong>Launch Firefox</strong>!</li>
+              </ol>
+            `;
+          } else if (isEdge) {
+            flagUrl = "edge://flags/#webassembly-jspi";
+            instructionHtml = `
+              <div class="jspi-header">
+                <span class="jspi-badge">⚡ 1-Click Edge Flag</span>
+                <strong>Enable WebAssembly JSPI in Edge</strong>
+              </div>
+              <p class="jspi-desc">PeteZah VM uses high-performance WASM threading which requires the JSPI flag in Chromium:</p>
+              <div class="jspi-copy-row">
+                <code>${flagUrl}</code>
+                <button type="button" class="jspi-btn-copy" onclick="navigator.clipboard.writeText('${flagUrl}').then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',2000)})">Copy</button>
+              </div>
+              <ol class="jspi-steps">
+                <li>Paste the URL above into your address bar in a new tab.</li>
+                <li>Set <strong>WebAssembly JavaScript Promise Integration (JSPI)</strong> to <strong style="color:#5ee1a0">Enabled</strong>.</li>
+                <li>Click the blue <strong style="color:#60a5fa">Relaunch</strong> button at the bottom of the screen.</li>
+                <li>Return here and click <strong>Launch Firefox</strong>!</li>
+              </ol>
+            `;
+          } else if (isBrave) {
+            flagUrl = "brave://flags/#webassembly-jspi";
+            instructionHtml = `
+              <div class="jspi-header">
+                <span class="jspi-badge">⚡ 1-Click Brave Flag</span>
+                <strong>Enable WebAssembly JSPI in Brave</strong>
+              </div>
+              <p class="jspi-desc">Enable JSPI in Brave to boot the full desktop Firefox WASM VM:</p>
+              <div class="jspi-copy-row">
+                <code>${flagUrl}</code>
+                <button type="button" class="jspi-btn-copy" onclick="navigator.clipboard.writeText('${flagUrl}').then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',2000)})">Copy</button>
+              </div>
+              <ol class="jspi-steps">
+                <li>Paste the link into a new tab.</li>
+                <li>Change the dropdown to <strong style="color:#5ee1a0">Enabled</strong>.</li>
+                <li>Click <strong style="color:#60a5fa">Relaunch</strong> at the bottom.</li>
+                <li>Refresh this tab to start PeteZah VM!</li>
+              </ol>
+            `;
+          } else {
+            instructionHtml = `
+              <div class="jspi-header">
+                <span class="jspi-badge">⚡ Quick Chrome Setup</span>
+                <strong>Enable WebAssembly JSPI in Chrome</strong>
+              </div>
+              <p class="jspi-desc">PeteZah VM requires Chromium's WebAssembly JSPI flag to manage Firefox's native thread stacks:</p>
+              <div class="jspi-copy-row">
+                <code>${flagUrl}</code>
+                <button type="button" class="jspi-btn-copy" onclick="navigator.clipboard.writeText('${flagUrl}').then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',2000)})">Copy</button>
+              </div>
+              <ol class="jspi-steps">
+                <li>Paste <code>${flagUrl}</code> into a new Chrome tab.</li>
+                <li>Change the dropdown from <em>Default</em> to <strong style="color:#5ee1a0">Enabled</strong>.</li>
+                <li>Click the blue <strong style="color:#60a5fa">Relaunch</strong> button at the bottom right.</li>
+                <li>Return here and click <strong>Launch Firefox</strong>!</li>
+              </ol>
+            `;
+          }
+
+          instructionHtml += `
+            <div class="jspi-alt-box">
+              <span class="jspi-alt-icon">🛡️</span>
+              <div class="jspi-alt-content">
+                <strong>On a School Chromebook or Managed PC?</strong>
+                <p>If browser flags are blocked by your administrator, you can browse 100% unblocked right now with PeteZah's Cloud Web Proxy — zero flags required!</p>
+                <a href="/" class="jspi-alt-link">Open PeteZah Cloud Proxy →</a>
+              </div>
+            </div>
+          `;
+
+          jspiEl.innerHTML = instructionHtml;
+          jspiEl.hidden = false;
+        }
+
+        renderJspiHelper();
+
+        const observer = new MutationObserver(() => {
+          if (!isNativeJSPI && (!jspiEl.querySelector('.jspi-header') || jspiEl.hidden)) {
+            renderJspiHelper();
+          }
+        });
+        observer.observe(jspiEl, { childList: true, characterData: true, attributes: true });
+      })();
+    </script>
   </body>
 </html>

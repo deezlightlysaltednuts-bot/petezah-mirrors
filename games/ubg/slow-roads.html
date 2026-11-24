@@ -1,31 +1,151 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
   <title>Slow Roads | PeteZah</title>
+  <link rel="stylesheet" href="./slow-roads/static/css/main.8b77de6a.chunk.css"/>
+  <script src="./slow-roads/alea.min.js"></script>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body {
       margin: 0;
       padding: 0;
-      width: 100vw;
-      height: 100vh;
+      width: 100%;
+      height: 100%;
       overflow: hidden;
       background: #000;
+      touch-action: none;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
     }
-    iframe {
+    #root {
+      width: 100%;
+      height: 100%;
+    }
+    canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+    /* iPad On-Screen Touch Controls */
+    .touch-controls {
+      display: none;
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      border: none;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+    }
+    .touch-btn {
+      pointer-events: auto;
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.45);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 20px;
+      font-weight: 800;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      user-select: none;
+      touch-action: none;
+      transition: transform 0.08s, background 0.08s;
+    }
+    .touch-btn:active {
+      background: rgba(56, 189, 248, 0.5);
+      border-color: rgba(56, 189, 248, 0.8);
+      transform: scale(0.92);
+    }
+    /* Bottom-Left Steering */
+    .btn-left {
+      bottom: 24px;
+      left: 20px;
+      width: 64px;
+      height: 64px;
+    }
+    .btn-right {
+      bottom: 24px;
+      left: 100px;
+      width: 64px;
+      height: 64px;
+    }
+    /* Bottom-Right Pedals */
+    .btn-gas {
+      bottom: 74px;
+      right: 28px;
+      width: 68px;
+      height: 68px;
+      background: rgba(16, 185, 129, 0.35);
+      border-color: rgba(52, 211, 153, 0.5);
+      color: #6ee7b7;
+    }
+    .btn-brake {
+      bottom: 16px;
+      right: 110px;
+      width: 58px;
+      height: 58px;
+      background: rgba(239, 68, 68, 0.35);
+      border-color: rgba(248, 113, 113, 0.5);
+      color: #fca5a5;
     }
   </style>
-  <style>html,body{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overflow:hidden;width:100%;height:100%;margin:0;padding:0;}#unity-mobile-warning,.unity-mobile-warning{display:none!important;}</style>
 </head>
 <body>
-  <iframe src="https://thegreatmaximus98.github.io/slow-roads/" allow="autoplay; fullscreen; pointer-lock; camera; microphone; gamepad; keyboard-map; clipboard-read; clipboard-write" allowfullscreen></iframe>
+  <div id="root"></div>
+
+  <div id="touch-controls" class="touch-controls">
+    <div id="btn-left" class="touch-btn btn-left">◀</div>
+    <div id="btn-right" class="touch-btn btn-right">▶</div>
+    <div id="btn-gas" class="touch-btn btn-gas">▲</div>
+    <div id="btn-brake" class="touch-btn btn-brake">▼</div>
+  </div>
+
+  <script>
+    // Webpack chunk loader override for local relative paths
+    !function(e){function r(r){for(var n,a,i=r[0],c=r[1],l=r[2],f=0,p=[];f<i.length;f++)a=i[f],Object.prototype.hasOwnProperty.call(o,a)&&o[a]&&p.push(o[a][0]),o[a]=0;for(n in c)Object.prototype.hasOwnProperty.call(c,n)&&(e[n]=c[n]);for(s&&s(r);p.length;)p.shift()();return u.push.apply(u,l||[]),t()}function t(){for(var e,r=0;r<u.length;r++){for(var t=u[r],n=!0,i=1;i<t.length;i++){var c=t[i];0!==o[c]&&(n=!1)}n&&(u.splice(r--,1),e=a(a.s=t[0]))}return e}var n={},o={1:0},u=[];function a(r){if(n[r])return n[r].exports;var t=n[r]={i:r,l:!1,exports:{}};return e[r].call(t.exports,t,t.exports,a),t.l=!0,t.exports}a.e=function(e){var r=[],t=o[e];if(0!==t)if(t)r.push(t[2]);else{var n=new Promise((function(r,n){t=o[e]=[r,n]}));r.push(t[2]=n);var u,i=document.createElement("script");i.charset="utf-8",i.timeout=120,a.nc&&i.setAttribute("nonce",a.nc),i.src=function(e){return "./slow-roads/static/js/"+({}[e]||e)+"."+{3:"37460af1"}[e]+".chunk.js"}(e);var c=new Error;u=function(r){i.onerror=i.onload=null,clearTimeout(l);var t=o[e];if(0!==t){if(t){var n=r&&("load"===r.type?"missing":r.type),u=r&&r.target&&r.target.src;c.message="Loading chunk "+e+" failed.\n("+n+": "+u+")",c.name="ChunkLoadError",c.type=n,c.request=u,t[1](c)}o[e]=void 0}};var l=setTimeout((function(){u({type:"timeout",target:i})}),12e4);i.onerror=i.onload=u,document.head.appendChild(i)}return Promise.all(r)},a.m=e,a.c=n,a.d=function(e,r,t){a.o(e,r)||Object.defineProperty(e,r,{enumerable:!0,get:t})},a.r=function(e){"undefined"!=typeof Symbol&&Symbol.toStringTag&&Object.defineProperty(e,Symbol.toStringTag,{value:"Module"}),Object.defineProperty(e,"__esModule",{value:!0})},a.t=function(e,r){if(1&r&&(e=a(e)),8&r)return e;if(4&r&&"object"==typeof e&&e&&e.__esModule)return e;var t=Object.create(null);if(a.r(t),Object.defineProperty(t,"default",{enumerable:!0,value:e}),2&r&&"string"!=typeof e)for(var n in e)a.d(t,n,function(r){return e[r]}.bind(null,n));return t},a.n=function(e){var r=e&&e.__esModule?function(){return e.default}:function(){return e};return a.d(r,"a",r),r},a.o=function(e,r){return Object.prototype.hasOwnProperty.call(e,r)},a.p="./slow-roads/",a.oe=function(e){throw console.error(e),e};var i=this["webpackJsonpslowroads.io"]=this["webpackJsonpslowroads.io"]||[],c=i.push.bind(i);i.push=r,i=i.slice();for(var l=0;l<i.length;l++)r(i[l]);var s=c;t()}([]);
+  </script>
+  <script src="./slow-roads/static/js/2.feea8a5f.chunk.js"></script>
+  <script src="./slow-roads/static/js/main.ca6b3355.chunk.js"></script>
+
+  <script>
+    // iPadOS & Mobile Touch Controller Injection
+    (function() {
+      var isTouch = ("ontouchstart" in window) || navigator.maxTouchPoints > 0 || /iPad|iPhone|Android/i.test(navigator.userAgent);
+      if (isTouch) {
+        var controls = document.getElementById("touch-controls");
+        if (controls) controls.style.display = "block";
+
+        function bindKey(id, code, key, keyCode) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          function send(isDown) {
+            var ev = new KeyboardEvent(isDown ? "keydown" : "keyup", {
+              key: key,
+              code: code,
+              keyCode: keyCode,
+              which: keyCode,
+              bubbles: true,
+              cancelable: true
+            });
+            window.dispatchEvent(ev);
+            document.dispatchEvent(ev);
+          }
+          el.addEventListener("touchstart", function(e) { e.preventDefault(); send(true); }, { passive: false });
+          el.addEventListener("touchend", function(e) { e.preventDefault(); send(false); }, { passive: false });
+          el.addEventListener("touchcancel", function(e) { e.preventDefault(); send(false); }, { passive: false });
+          el.addEventListener("mousedown", function(e) { e.preventDefault(); send(true); });
+          el.addEventListener("mouseup", function(e) { e.preventDefault(); send(false); });
+        }
+
+        bindKey("btn-left", "ArrowLeft", "ArrowLeft", 37);
+        bindKey("btn-right", "ArrowRight", "ArrowRight", 39);
+        bindKey("btn-gas", "ArrowUp", "ArrowUp", 38);
+        bindKey("btn-brake", "ArrowDown", "ArrowDown", 40);
+      }
+    })();
+  </script>
 </body>
 </html>

@@ -510,21 +510,133 @@ button, input { font: inherit; }
 
 .jspi-note {
   width: 100%;
-  margin: 0;
-  padding: 10px 12px;
+  margin: 12px 0;
+  padding: 14px 16px;
   border: 1px solid var(--warn-line);
-  border-radius: 11px;
+  border-radius: 12px;
   background: var(--warn-bg);
   color: var(--warn-text);
-  font-size: 12px;
-  line-height: 1.45;
+  font-size: 13px;
+  line-height: 1.5;
   text-align: left;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
 }
 .jspi-note[hidden] { display: none; }
 .jspi-note code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 11px;
   overflow-wrap: anywhere;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+.jspi-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.jspi-badge {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 2px 8px;
+  background: rgba(251, 146, 60, 0.25);
+  color: #fb923c;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border: 1px solid rgba(251, 146, 60, 0.4);
+}
+.jspi-desc {
+  margin: 0 0 10px 0;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.jspi-copy-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  padding: 6px 10px;
+  margin-bottom: 10px;
+}
+.jspi-copy-row code {
+  flex: 1;
+  color: #38bdf8;
+  font-weight: 600;
+  user-select: all;
+  font-size: 12px;
+  background: none;
+  padding: 0;
+}
+.jspi-btn-copy {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 5px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s, transform 0.1s;
+}
+.jspi-btn-copy:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+.jspi-steps {
+  margin: 0 0 12px 0;
+  padding-left: 20px;
+  font-size: 12px;
+  color: var(--text);
+  line-height: 1.6;
+}
+.jspi-steps li {
+  margin-bottom: 4px;
+}
+.jspi-alt-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-top: 10px;
+}
+.jspi-alt-icon {
+  font-size: 20px;
+  line-height: 1;
+}
+.jspi-alt-content {
+  font-size: 11px;
+  line-height: 1.45;
+  color: #d1fae5;
+}
+.jspi-alt-content strong {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 3px;
+  color: #34d399;
+}
+.jspi-alt-content p {
+  margin: 0 0 6px 0;
+  color: rgba(209, 250, 229, 0.85);
+}
+.jspi-alt-link {
+  display: inline-block;
+  color: #38bdf8;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.jspi-alt-link:hover {
+  color: #7dd3fc;
 }
 
 .branding-note {

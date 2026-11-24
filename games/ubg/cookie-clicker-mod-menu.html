@@ -8,57 +8,7 @@
     href="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@main/cookieclicker/"
   />
   <head>
-    <!-- external -->
-
-    <script
-      type="text/javascript"
-      src="//cdnjs.cloudflare.com/ajax/libs/cookieconsent2/1.0.9/cookieconsent.min.js"
-    ></script>
-
-    <!--<link href="https://fonts.googleapis.com/css?family=Kavoon&subset=latin,latin-ext" rel="stylesheet" type="text/css">-->
-    <link
-      href="https://fonts.googleapis.com/css?family=Merriweather:900&subset=latin,latin-ext"
-      rel="stylesheet"
-      type="text/css"
-    />
-
-    <!-- Facebook Pixel Code -->
-    <script>
-      !(function (f, b, e, v, n, t, s) {
-        if (f.fbq) return;
-        n = f.fbq = function () {
-          n.callMethod
-            ? n.callMethod.apply(n, arguments)
-            : n.queue.push(arguments);
-        };
-        if (!f._fbq) f._fbq = n;
-        n.push = n;
-        n.loaded = !0;
-        n.version = "2.0";
-        n.queue = [];
-        t = b.createElement(e);
-        t.async = !0;
-        t.src = v;
-        s = b.getElementsByTagName(e)[0];
-        s.parentNode.insertBefore(t, s);
-      })(
-        window,
-        document,
-        "script",
-        "https://connect.facebook.net/en_US/fbevents.js",
-      );
-      fbq("init", "357399801355203");
-      fbq("track", "PageView");
-    </script>
-    <noscript
-      ><img
-        height="1"
-        width="1"
-        style="display: none"
-        src="https://www.facebook.com/tr?id=357399801355203&ev=PageView&noscript=1"
-    /></noscript>
-    <!-- end code -->
-    <!-- /external -->
+    <!-- external cleaned -->
 
     <title>Cookie Clicker</title>
     <!--
@@ -73,26 +23,16 @@ Feel free to alter this code to your liking, but please do not re-host it, do no
     <script>
       var VERSION = 2.052;
       var BETA = 0;
+      var SAVESUFFIX = '';
       var App = typeof App === "undefined" ? 0 : App;
+      var PRESETMODS = [];
+      var LOCAL = 1;
     </script>
 
-    <link href="style.css?v=9" rel="stylesheet" type="text/css" />
-    <script src="main.js?v=10"></script>
+    <link href="style.css?v=10c" rel="stylesheet" type="text/css" />
+    <script src="main2.js?v=13g"></script>
 
-    <!-- ad -->
-    <script src="showads.js"></script>
-    <!-- this just detects adblockers so we can adjust the layout and play nice -->
-    <script
-      async
-      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"
-    ></script>
-    <script>
-      (adsbygoogle = window.adsbygoogle || []).push({
-        google_ad_client: "ca-pub-8491708950677704",
-        enable_page_level_ads: true,
-      });
-    </script>
-    <!-- /ad -->
+    <!-- ad cleaned -->
 
     <!--[if IE]>
       <style type="text/css">
@@ -104,8 +44,21 @@ Feel free to alter this code to your liking, but please do not re-host it, do no
 
     <!--[if lt IE9]><script src="excanvas.compiled.js"></script><![endif]-->
     <style>html,body{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overflow:hidden;width:100%;height:100%;margin:0;padding:0;}#unity-mobile-warning,.unity-mobile-warning{display:none!important;}</style>
+
+  <style>
+    html, body { background: #0c121e !important; color: #fff; margin:0; padding:0; touch-action:none; }
+    @keyframes pz-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+  </style>
 </head>
   <body>
+    <div id="pz-cookie-loader" style="position:fixed;inset:0;background:#0c121e;z-index:999999;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#fff;">
+      <div style="font-size:42px;margin-bottom:14px;animation:pz-pulse 1.5s ease-in-out infinite;">🍪</div>
+      <div style="font-size:18px;font-weight:700;letter-spacing:0.5px;color:#f1f5f9;margin-bottom:6px;">Cookie Clicker (Mod Menu)</div>
+      <div id="pz-cookie-status" style="font-size:13px;color:#94a3b8;margin-bottom:16px;">Loading bakery & mod cheats...</div>
+      <div style="width:240px;height:6px;background:rgba(255,255,255,0.1);border-radius:999px;overflow:hidden;">
+        <div id="pz-cookie-bar" style="width:30%;height:100%;background:linear-gradient(90deg,#8b5cf6,#ec4899);border-radius:999px;transition:width 0.3s ease;"></div>
+      </div>
+    </div>
     <div id="wrapper">
       <div id="topBar">
         <div>
@@ -853,5 +806,36 @@ Feel free to alter this code to your liking, but please do not re-host it, do no
         Game.bakeryNameRefresh();
       }
     </script>
-  </body>
+  
+<script>
+(function() {
+  var bar = document.getElementById('pz-cookie-bar');
+  var status = document.getElementById('pz-cookie-status');
+  var loader = document.getElementById('pz-cookie-loader');
+  var t = 0;
+  var interval = setInterval(function() {
+    t += 100;
+    if (bar && t < 2500) bar.style.width = Math.min(90, 30 + (t / 30)) + '%';
+    if (window.Game && window.Game.ready) {
+      clearInterval(interval);
+      if (bar) bar.style.width = '100%';
+      if (status) status.textContent = 'Bakery open!';
+      if (loader) {
+        loader.style.transition = 'opacity 0.4s ease';
+        loader.style.opacity = '0';
+        setTimeout(function() { if (loader.parentNode) loader.remove(); }, 400);
+      }
+    }
+  }, 100);
+  setTimeout(function() {
+    clearInterval(interval);
+    if (loader) {
+      loader.style.transition = 'opacity 0.4s ease';
+      loader.style.opacity = '0';
+      setTimeout(function() { if (loader.parentNode) loader.remove(); }, 400);
+    }
+  }, 4500);
+})();
+</script>
+</body>
 </html>

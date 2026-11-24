@@ -8,6 +8,56 @@
 </script><!doctype html>
 <html>
     <head>
+<script>
+// Auto Audio Unlocker for PeteZah / Modern Browsers
+(function() {
+  var trackedContexts = [];
+  var OrigCtx = window.AudioContext || window.webkitAudioContext;
+  if (OrigCtx) {
+    var PatchedCtx = function(options) {
+      var ctx = options !== undefined ? new OrigCtx(options) : new OrigCtx();
+      trackedContexts.push(ctx);
+      return ctx;
+    };
+    PatchedCtx.prototype = OrigCtx.prototype;
+    window.AudioContext = PatchedCtx;
+    if (window.webkitAudioContext) window.webkitAudioContext = PatchedCtx;
+  }
+
+  function unlockAllAudio() {
+    try {
+      if (window.soundcloud && window.soundcloud.state === 'suspended') {
+        window.soundcloud.resume();
+      }
+      trackedContexts.forEach(function(c) {
+        if (c && c.state === 'suspended') c.resume();
+      });
+    } catch(e) {}
+  }
+
+  ['click', 'pointerdown', 'touchstart', 'touchend', 'keydown', 'mousedown'].forEach(function(evt) {
+    window.addEventListener(evt, unlockAllAudio, { capture: true, passive: true });
+    document.addEventListener(evt, unlockAllAudio, { capture: true, passive: true });
+  });
+
+  document.addEventListener('DOMContentLoaded', function() {
+    var playBtn = document.getElementById('playBtn');
+    if (playBtn) {
+      playBtn.addEventListener('click', unlockAllAudio, { capture: true });
+    }
+  });
+
+  var unlockTimer = setInterval(function() {
+    if (window.soundcloud) {
+      if (window.soundcloud.state === 'running') {
+        clearInterval(unlockTimer);
+      } else {
+        window.soundcloud.resume().catch(function() {});
+      }
+    }
+  }, 500);
+})();
+</script>
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <style>
@@ -31,28 +81,7 @@
       display: none !important;
     }
   </style>
-  <script>
-    // Global iPad AudioContext Unlocker on first tap/touch
-    (function() {
-      function unlock() {
-        try {
-          var AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) {
-            var ctx = new AudioCtx();
-            if (ctx.state === 'suspended') ctx.resume();
-          }
-        } catch(e) {}
-      }
-      window.addEventListener('touchstart', unlock, { once: true, passive: true });
-      window.addEventListener('pointerdown', unlock, { once: true, passive: true });
-      window.addEventListener('click', unlock, { once: true, passive: true });
-      document.addEventListener('touchmove', function(e) {
-        if (e.cancelable && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
-          e.preventDefault();
-        }
-      }, { passive: false });
-    })();
-  </script>
+  
 
         <base href="https://cdn.jsdelivr.net/gh/freebuisness/assets@main/352/">
         <link rel="stylesheet" href="🎨.css?v=8a" charset="UTF-8">

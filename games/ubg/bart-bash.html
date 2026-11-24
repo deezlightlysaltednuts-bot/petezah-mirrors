@@ -149,6 +149,15 @@ body {
 			Your browser does not support JavaScript.
 		</noscript>
 
+		<div id="pz-bart-loader" style="position:fixed;inset:0;background:#0d0d12;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#fff;">
+			<div style="font-size:42px;margin-bottom:12px;">🛹</div>
+			<div style="font-size:18px;font-weight:700;margin-bottom:6px;">Bart Bash</div>
+			<div id="pz-bart-status" style="font-size:12px;color:#94a3b8;margin-bottom:14px;">Loading game engine & assets...</div>
+			<div style="width:280px;height:6px;background:rgba(255,255,255,0.1);border-radius:999px;overflow:hidden;">
+				<div id="pz-bart-bar" style="width:5%;height:100%;background:linear-gradient(90deg,#eab308,#ef4444);border-radius:999px;transition:width 0.2s ease;"></div>
+			</div>
+		</div>
+
 		<div id="status">
 			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
 			<progress id="status-progress"></progress>
@@ -157,57 +166,88 @@ body {
 
 		<script src="index.js"></script>
 <script>
-async function fetchAndMergeFile(baseUrl, filename, parts) {
-  const chunks = [];
-  
+const CACHE_NAME = 'bart-bash-v2';
+const loaderUi = document.getElementById('pz-bart-loader');
+const barUi = document.getElementById('pz-bart-bar');
+const statusUi = document.getElementById('pz-bart-status');
+
+function setLoader(pct, msg) {
+  if (barUi) barUi.style.width = Math.min(100, Math.max(5, pct)) + '%';
+  if (statusUi && msg) statusUi.textContent = msg;
+}
+
+async function fetchAndMergeFile(baseUrl, filename, parts, weight, offsetWeight) {
+  const cacheKey = `https://local.cache/bart-bash-${filename}`;
+  try {
+    if ('caches' in window) {
+      const cache = await caches.open(CACHE_NAME);
+      const match = await cache.match(cacheKey);
+      if (match) {
+        return await match.arrayBuffer();
+      }
+    }
+  } catch (e) {}
+
+  const partPromises = [];
   for (let i = 1; i <= parts; i++) {
-    const response = await fetch(`${baseUrl}${filename}.part${i}`);
-    if (!response.ok) throw new Error(`Failed to fetch ${filename}.part${i}`);
-    const arrayBuffer = await response.arrayBuffer();
-    chunks.push(arrayBuffer);
+    partPromises.push((async (idx) => {
+      const url = `${baseUrl}${filename}.part${idx}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`Failed to fetch ${filename}.part${idx} (HTTP ${res.status})`);
+      return await res.arrayBuffer();
+    })(i));
   }
-  
+
+  const chunks = await Promise.all(partPromises);
   const totalLength = chunks.reduce((sum, chunk) => sum + chunk.byteLength, 0);
   const merged = new Uint8Array(totalLength);
   let offset = 0;
-  
   for (const chunk of chunks) {
     merged.set(new Uint8Array(chunk), offset);
     offset += chunk.byteLength;
   }
-  
+
+  try {
+    if ('caches' in window) {
+      const cache = await caches.open(CACHE_NAME);
+      await cache.put(cacheKey, new Response(merged.buffer, {
+        headers: { 'Content-Type': filename.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream' }
+      }));
+    }
+  } catch(e) {}
+
   return merged.buffer;
 }
 
 async function initializeGame() {
   const baseUrl = 'https://cdn.jsdelivr.net/gh/67-Factory/web-ports@main/stupidbartbash/';
-  
-  console.log('loading them files');
+  setLoader(20, 'Downloading game assets (High-Speed Parallel)...');
+
   const [wasmData, pckData] = await Promise.all([
-    fetchAndMergeFile(baseUrl, 'index.wasm', 3),
-    fetchAndMergeFile(baseUrl, 'index.pck', 6)
+    fetchAndMergeFile(baseUrl, 'index.wasm', 3, 35, 20),
+    fetchAndMergeFile(baseUrl, 'index.pck', 6, 65, 55)
   ]);
-  
-  console.log('merged FINALLY');
+
+  setLoader(95, 'Starting game engine...');
 
   const originalFetch = window.fetch;
   window.fetch = function(url, options) {
-    if (url.includes('index.wasm')) {
-      return Promise.resolve(new Response(wasmData, {
+    const rawUrl = typeof url === 'string' ? url : (url && url.url ? url.url : '');
+    if (rawUrl.includes('index.wasm')) {
+      return Promise.resolve(new Response(wasmData.slice(0), {
         status: 200,
         headers: { 'Content-Type': 'application/wasm' }
       }));
     }
-    if (url.includes('index.pck')) {
-      return Promise.resolve(new Response(pckData, {
+    if (rawUrl.includes('index.pck')) {
+      return Promise.resolve(new Response(pckData.slice(0), {
         status: 200,
         headers: { 'Content-Type': 'application/octet-stream' }
       }));
     }
     return originalFetch(url, options);
   };
-  
-  console.log('starting engine');
+
   startGodotEngine();
 }
 
@@ -286,6 +326,7 @@ function startGodotEngine() {
           if (current > 0 && total > 0) {
             statusProgress.value = current;
             statusProgress.max = total;
+            setLoader(Math.round((current / total) * 100), `Loading game... ${Math.round((current / total) * 100)}%`);
           } else {
             statusProgress.removeAttribute('value');
             statusProgress.removeAttribute('max');
@@ -293,6 +334,11 @@ function startGodotEngine() {
         },
       }).then(() => {
         setStatusMode('hidden');
+        if (loaderUi) {
+          loaderUi.style.transition = 'opacity 0.4s ease';
+          loaderUi.style.opacity = '0';
+          setTimeout(() => { if (loaderUi.parentNode) loaderUi.parentNode.removeChild(loaderUi); }, 400);
+        }
       }, displayFailureNotice);
     }
   }());
@@ -300,6 +346,7 @@ function startGodotEngine() {
 
 initializeGame().catch(err => {
   console.error('Failed to initialize game:', err);
+  setLoader(5, 'Failed to load game: ' + err.message);
   document.getElementById('status-notice').textContent = 'Failed to load game files: ' + err.message;
   document.getElementById('status-notice').style.display = 'block';
 });

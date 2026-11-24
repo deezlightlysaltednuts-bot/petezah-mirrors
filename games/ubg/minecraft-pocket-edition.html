@@ -86,21 +86,88 @@
             var Module = {
                 canvas: document.getElementById("canvas")
             };
-            ! function() {
-                var e = document.getElementById("canvas");
-                e.addEventListener("mousedown", (function(t) {
-                    !t.isTrusted || document.pointerLockElement || window.mcMenuOpen || e.requestPointerLock()
-                })), e.addEventListener("touchstart", (function(e) {
-                    e.preventDefault()
-                }), {
-                    passive: !1
-                }), document.addEventListener("touchstart", (function(e) {
-                    var t = e.target.tagName;
-                    "INPUT" !== t && "TEXTAREA" !== t && "BUTTON" !== t && "SELECT" !== t && "OPTION" !== t && e.preventDefault()
-                }), {
-                    passive: !1
-                })
-            }()
+            (function() {
+                var c = document.getElementById("canvas");
+                if (!c) return;
+
+                // Support both pointer lock on desktop and touch gestures on iPad/mobile
+                var isTouchDevice = (navigator.maxTouchPoints > 0) || ('ontouchstart' in window);
+
+                c.addEventListener("mousedown", function(t) {
+                    if (isTouchDevice) return; // Do not attempt pointerLock on touch screens
+                    if (!t.isTrusted || document.pointerLockElement || window.mcMenuOpen) return;
+                    try { c.requestPointerLock(); } catch(e) {}
+                });
+
+                // Focus canvas on any touch or pointer
+                c.addEventListener("pointerdown", function() {
+                    try { c.focus(); } catch(e) {}
+                }, { passive: true });
+
+                // Synthesize mouse events from touch inputs so Emscripten / SDL receives
+                // every touch seamlessly on iPads and touch screens
+                function createMouse(type, touch, buttons) {
+                    var rect = c.getBoundingClientRect();
+                    return new MouseEvent(type, {
+                        bubbles: true,
+                        cancelable: true,
+                        view: window,
+                        detail: type === 'click' ? 1 : 0,
+                        screenX: touch.screenX,
+                        screenY: touch.screenY,
+                        clientX: touch.clientX,
+                        clientY: touch.clientY,
+                        button: 0,
+                        buttons: buttons !== undefined ? buttons : 1,
+                        relatedTarget: null
+                    });
+                }
+
+                var activeId = null;
+
+                c.addEventListener("touchstart", function(e) {
+                    try { c.focus(); } catch(err) {}
+                    if (activeId === null && e.changedTouches.length > 0) {
+                        var t = e.changedTouches[0];
+                        activeId = t.identifier;
+                        c.dispatchEvent(createMouse("mousemove", t, 0));
+                        c.dispatchEvent(createMouse("mousedown", t, 1));
+                    }
+                }, { passive: true });
+
+                c.addEventListener("touchmove", function(e) {
+                    for (var i = 0; i < e.changedTouches.length; i++) {
+                        var t = e.changedTouches[i];
+                        if (t.identifier === activeId) {
+                            c.dispatchEvent(createMouse("mousemove", t, 1));
+                            break;
+                        }
+                    }
+                }, { passive: true });
+
+                c.addEventListener("touchend", function(e) {
+                    for (var i = 0; i < e.changedTouches.length; i++) {
+                        var t = e.changedTouches[i];
+                        if (t.identifier === activeId) {
+                            c.dispatchEvent(createMouse("mouseup", t, 0));
+                            c.dispatchEvent(createMouse("click", t, 0));
+                            activeId = null;
+                            break;
+                        }
+                    }
+                }, { passive: true });
+
+                c.addEventListener("touchcancel", function(e) {
+                    for (var i = 0; i < e.changedTouches.length; i++) {
+                        var t = e.changedTouches[i];
+                        if (t.identifier === activeId) {
+                            c.dispatchEvent(createMouse("mouseup", t, 0));
+                            activeId = null;
+                            break;
+                        }
+                    }
+                }, { passive: true });
+            })();
         </script>
         <script>
             "serviceWorker" in navigator && window.addEventListener("load", (() => {

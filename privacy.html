@@ -223,11 +223,11 @@
   <div class="space-twinkle" aria-hidden="true"></div>
   <header class="top-nav">
     <div class="nav-left">
-      <a class="pz-exit" href="javascript:void(0)" onclick="if(window.history.length>1){window.history.back();}else{window.location.href='./';}">← Back to PeteZah</a>
-      <a class="nav-brand" href="./" aria-label="PeteZah">
+      <a class="pz-exit" href="javascript:void(0)" onclick="if(window.history.length>1 && document.referrer && document.referrer.indexOf(window.location.host)!==-1){window.history.back();}else{window.location.href='/';}">← Back to PeteZah</a>
+      <a class="nav-brand" href="/" aria-label="PeteZah">
         <img src="/logo.png" alt="PeteZah" height="28" onerror="this.style.display='none'" />
       </a>
-      <a class="nav-brand-label" href="./">
+      <a class="nav-brand-label" href="/">
         PeteZah <span class="labs-badge">Legal</span>
       </a>
     </div>

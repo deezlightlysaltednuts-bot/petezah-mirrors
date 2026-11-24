@@ -98,6 +98,15 @@
         the runner in the original document). -->
     <iframe class="floating-control" id="wallpaper-config-iframe" src="about:blank"></iframe>
 
+    <div id="output-container" hidden style="display: none;">
+      <textarea id="output" rows="8"></textarea>
+    </div>
+    <button id="QRButton" style="display: none;" hidden></button>
+    <button id="QR2Button" style="display: none;" hidden></button>
+    <div id="stats-network-peers" style="display: none;" hidden></div>
+    <div id="stats-network-peer-frame-delays" style="display: none;" hidden></div>
+    <div id="stats-network-relay-rtt" style="display: none;" hidden></div>
+
     <div id="message-container">
       <div id="messages">
       </div>
@@ -142,21 +151,24 @@
         ]).then(([gameunx]) => {
       window.gameUnxUrl = gameunx;
 
+      const CDN_BASE = "https://cdn.jsdelivr.net/gh/web-ports/soft-and-wet@main/";
+
       const originalFetch = window.fetch;
       window.fetch = async function (input, init) {
-        let urlString;
-
-        if (input instanceof Request) {
-          urlString = input.url;
-        } else {
-          urlString = String(input);
-        }
+        let urlString = input instanceof Request ? input.url : String(input);
 
         if (urlString.includes("game.unx")) {
           if (input instanceof Request) {
-              input = new Request(window.gameUnxUrl, input);
+            input = new Request(window.gameUnxUrl, input);
           } else {
-              input = window.gameUnxUrl;
+            input = window.gameUnxUrl;
+          }
+        } else if (!urlString.startsWith("http") && !urlString.startsWith("blob:") && !urlString.startsWith("data:")) {
+          const absolute = CDN_BASE + urlString.replace(/^\/+/, "");
+          if (input instanceof Request) {
+            input = new Request(absolute, input);
+          } else {
+            input = absolute;
           }
         }
 
@@ -165,21 +177,52 @@
 
       const originalOpen = XMLHttpRequest.prototype.open;
       XMLHttpRequest.prototype.open = function (method, url, ...rest) {
-          if (url.includes("game.unx")) {
-              url = window.gameUnxUrl;
-          }
-          return originalOpen.call(this, method, url, ...rest);
+        let strUrl = String(url);
+        if (strUrl.includes("game.unx")) {
+          strUrl = window.gameUnxUrl;
+        } else if (!strUrl.startsWith("http") && !strUrl.startsWith("blob:") && !strUrl.startsWith("data:")) {
+          strUrl = CDN_BASE + strUrl.replace(/^\/+/, "");
+        }
+        return originalOpen.call(this, method, strUrl, ...rest);
       };
 
-      let tickworkerreal = document.createElement("script");
-      let index = document.createElement("script");
-      index.src = "index.js";
-      document.body.appendChild(index);
+      // Set up Module before scripts execute
+      window.Module = window.Module || {};
+      window.Module.locateFile = function (path, prefix) {
+        if (path && String(path).includes("game.unx")) return window.gameUnxUrl;
+        return CDN_BASE + path;
+      };
 
-      let runner = document.createElement("script");
-      runner.src = "runner.js";
-      document.body.appendChild(runner);
-      loadingtext.remove();
+      // Sequentially load index.js, then runner.js so Module is fully initialized
+      let index = document.createElement("script");
+      index.src = CDN_BASE + "index.js";
+      index.onload = function () {
+        if (window.Module) {
+          const origLocate = window.Module.locateFile;
+          window.Module.locateFile = function (path, prefix) {
+            if (path && String(path).includes("game.unx")) return window.gameUnxUrl;
+            if (origLocate) {
+              const res = origLocate(path, prefix);
+              if (res) return res;
+            }
+            return CDN_BASE + path;
+          };
+        }
+
+        let runner = document.createElement("script");
+        runner.src = CDN_BASE + "runner.js";
+        runner.onload = function () {
+          if (loadingtext) loadingtext.remove();
+        };
+        runner.onerror = function (e) {
+          console.error("Failed to load runner.js:", e);
+        };
+        document.body.appendChild(runner);
+      };
+      index.onerror = function (e) {
+        console.error("Failed to load index.js:", e);
+      };
+      document.body.appendChild(index);
         });
     </script>
   

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-us">
   <head>
+  <!-- pz-ipad-shim --><script>(function(){try{if(!('ontouchstart'in window)&&!(navigator.maxTouchPoints>0))return;var ep=Element.prototype;if(ep&&!ep.requestPointerLock){ep.requestPointerLock=function(){return Promise.resolve()};}if(document&&!document.exitPointerLock){document.exitPointerLock=function(){};}if(ep&&!ep.requestFullscreen){ep.requestFullscreen=function(){if(this.webkitRequestFullscreen){try{this.webkitRequestFullscreen()}catch(e){}}return Promise.resolve()};}if(document&&!document.exitFullscreen){document.exitFullscreen=function(){if(document.webkitExitFullscreen){try{document.webkitExitFullscreen()}catch(e){}}return Promise.resolve()};}var ctxs=[];var OAC=window.AudioContext||window.webkitAudioContext;if(OAC&&!OAC.__pzw){var WAC=function(){var c=new OAC();ctxs.push(c);return c};WAC.prototype=OAC.prototype;WAC.__pzw=1;if(window.AudioContext)window.AudioContext=WAC;if(window.webkitAudioContext)window.webkitAudioContext=WAC;}var unl=function(){for(var i=0;i<ctxs.length;i++){try{if(ctxs[i]&&ctxs[i].state==='suspended')ctxs[i].resume().catch(function(){})}catch(e){}}};document.addEventListener('touchstart',unl,{passive:true,capture:true});document.addEventListener('pointerdown',unl,{passive:true,capture:true});}catch(e){}})();</script>
     <base href="https://cdn.jsdelivr.net/gh/iamthegamesofsprunk/EpicWeb@main/">
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">

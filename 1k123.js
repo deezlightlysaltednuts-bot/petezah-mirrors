@@ -153,6 +153,41 @@ async function applyConfigMessage(data) {
   await ensureConfig();
 }
 
+function decodePrefUrl(pathname) {
+  try {
+    var enc = pathname.slice(_pref.length);
+    if (!enc) return '';
+    var A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+    var x = '';
+    for (var i = 0; i + 2 < enc.length; i += 3) {
+      var a = A.indexOf(enc[i]);
+      var b = A.indexOf(enc[i + 1]);
+      var c = A.indexOf(enc[i + 2]);
+      if (a < 0 || b < 0 || c < 0) break;
+      x += String.fromCharCode((a << 12) | (b << 6) | c);
+    }
+    var k = 'hypestudy_px_k1';
+    var o = '';
+    for (var j = 0; j < x.length; j++) {
+      o += String.fromCharCode(x.charCodeAt(j) ^ k.charCodeAt(j % k.length));
+    }
+    if (/^https?:\/\//i.test(o)) return o;
+    var dec = decodeURIComponent(enc);
+    if (/^https?:\/\//i.test(dec)) return dec;
+  } catch (e) {}
+  return '';
+}
+
+async function fallbackWebProxy(pathname) {
+  var target = decodePrefUrl(pathname);
+  if (!target) return null;
+  try {
+    return await fetch(_base + 'api/webproxy?url=' + encodeURIComponent(target));
+  } catch (e) {
+    return null;
+  }
+}
+
 async function handleRequest(event) {
   var url;
   try {
@@ -164,6 +199,8 @@ async function handleRequest(event) {
   var ready = await ensureConfig();
   if (!ready || !configReady(_engine.config)) {
     if (url.pathname.indexOf(_pref) === 0) {
+      var fb = await fallbackWebProxy(url.pathname);
+      if (fb) return fb;
       return new Response('Proxy engine not ready', { status: 503, statusText: 'Service Unavailable' });
     }
     try {
@@ -175,10 +212,18 @@ async function handleRequest(event) {
 
   try {
     if (_engine.route(event)) {
-      return await _engine.fetch(event);
+      var res = await _engine.fetch(event);
+      if (res && res.status < 500) return res;
+      if (url.pathname.indexOf(_pref) === 0) {
+        var fb2 = await fallbackWebProxy(url.pathname);
+        if (fb2 && fb2.ok) return fb2;
+      }
+      return res;
     }
   } catch (e) {
     if (url.pathname.indexOf(_pref) === 0) {
+      var fb3 = await fallbackWebProxy(url.pathname);
+      if (fb3) return fb3;
       return new Response('Proxy fetch failed', { status: 502 });
     }
   }

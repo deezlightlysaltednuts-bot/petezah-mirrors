@@ -271,8 +271,17 @@
     </div>
 
     <script>
-      // Proxy URL Encoder for Scramjet
+      // Proxy URL Encoder: uses Scramjet SW if active, otherwise Server-Side WebProxy (works on all school iPads)
       function encodeProxyUrl(url) {
+        var isCdn = /jsdelivr|statically|github\.io|githack/i.test(location.hostname);
+        var base = isCdn ? "https://petezahgames.com" : "";
+        var hasSw = false;
+        try {
+          hasSw = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
+        } catch (e) {}
+        if (!hasSw || window.__IS_IPAD_OR_IOS__) {
+          return base + "/api/webproxy?url=" + encodeURIComponent(url);
+        }
         var k = "hypestudy_px_k1";
         var x = "";
         for (var i = 0; i < url.length; i++) {
@@ -284,8 +293,6 @@
           var c = x.charCodeAt(j);
           o += A[(c >> 12) & 63] + A[(c >> 6) & 63] + A[c & 63];
         }
-        var isCdn = /jsdelivr|statically|github\.io/i.test(location.hostname);
-        var base = isCdn ? "https://petezah-ochre.vercel.app" : "";
         return base + "/afsd123k2/" + o;
       }
 
@@ -368,12 +375,42 @@
         var fsBtn = document.getElementById("icb-fullscreen");
         if (fsBtn) {
           fsBtn.addEventListener("click", function() {
-            if (!document.fullscreenElement) {
-              document.documentElement.requestFullscreen().catch(function() {});
-            } else {
-              document.exitFullscreen().catch(function() {});
-            }
+            try {
+              var docEl = document.documentElement;
+              var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+              if (!fsEl) {
+                if (docEl.requestFullscreen) docEl.requestFullscreen().catch(function() {});
+                else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen();
+              } else {
+                if (document.exitFullscreen) document.exitFullscreen().catch(function() {});
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+              }
+            } catch(e) {}
           });
+        }
+
+        // On iOS / iPad or ?cloud=1, never hang on desktop WASM loading screen
+        var wantsCloud = window.__IS_IPAD_OR_IOS__ || location.search.indexOf("cloud=1") !== -1;
+        if (wantsCloud) {
+          var shell = document.getElementById("splash-shell");
+          var card = document.getElementById("stage-card");
+          var warn = document.getElementById("pz-coi-warn");
+          var startBtn = document.getElementById("start-btn");
+          if (shell) shell.setAttribute("data-phase", "ready");
+          if (card) card.setAttribute("data-phase", "ready");
+          if (warn) warn.style.display = "none";
+          if (startBtn) {
+            startBtn.disabled = false;
+            startBtn.textContent = "Launch iPad Cloud Browser";
+            startBtn.addEventListener("click", function(e) {
+              e.preventDefault();
+              e.stopPropagation();
+              launchIpadBrowser();
+            });
+          }
+          if (location.search.indexOf("cloud=1") !== -1 || window.__IS_IPAD_OR_IOS__) {
+            launchIpadBrowser();
+          }
         }
 
         var closeBtn = document.getElementById("icb-close");

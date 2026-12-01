@@ -110,6 +110,9 @@
     (self.onconnect = (e) => {
       l(e.ports[0]);
     }),
+    self.addEventListener('message', (ev) => {
+      if (ev && ev.data && ev.data.__pzConnectPort) l(ev.data.__pzConnectPort);
+    }),
     console.debug('clip-mux: running v2.1.7 (build c56d286)'));
 })();
 

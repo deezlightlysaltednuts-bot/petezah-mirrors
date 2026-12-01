@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#84cc16" />
+      <stop offset="100%" stop-color="#14532d" />
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="rgba(255,255,255,0.18)" />
+      <stop offset="100%" stop-color="rgba(0,0,0,0.4)" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="48" fill="url(#bg)" />
+  <rect width="512" height="512" rx="48" fill="url(#cardGrad)" />
+  
+  <!-- Subtle Snowflakes / Sparkles -->
+  <circle cx="80" cy="90" r="4" fill="white" opacity="0.6"/>
+  <circle cx="430" cy="110" r="5" fill="white" opacity="0.7"/>
+  <circle cx="120" cy="420" r="3" fill="white" opacity="0.5"/>
+  <circle cx="390" cy="380" r="4" fill="white" opacity="0.6"/>
+  <circle cx="260" cy="60" r="3" fill="white" opacity="0.4"/>
+  
+  <!-- Day Badge -->
+  <g transform="translate(32, 32)">
+    <rect width="110" height="38" rx="19" fill="rgba(0,0,0,0.5)" stroke="rgba(255,255,255,0.25)" stroke-width="2"/>
+    <text x="55" y="24" fill="#fde047" font-family="system-ui, sans-serif" font-size="16" font-weight="900" text-anchor="middle">DEC 18</text>
+  </g>
+  
+  <!-- PeteZah Stamp -->
+  <g transform="translate(372, 32)">
+    <rect width="108" height="38" rx="19" fill="rgba(220,38,38,0.7)" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+    <text x="54" y="24" fill="#ffffff" font-family="system-ui, sans-serif" font-size="14" font-weight="800" text-anchor="middle">HOLIDAY</text>
+  </g>
+  
+  <!-- Big Central Icon -->
+  <text x="256" y="280" font-size="130" text-anchor="middle" dominant-baseline="middle">📏</text>
+  
+  <!-- Banner bottom -->
+  <g transform="translate(24, 380)">
+    <rect width="464" height="100" rx="28" fill="rgba(15,23,42,0.85)" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>
+    <text x="232" y="58" fill="#ffffff" font-family="system-ui, sans-serif" font-size="26" font-weight="800" text-anchor="middle">Baldi's Basics</text>
+  </g>
+</svg>

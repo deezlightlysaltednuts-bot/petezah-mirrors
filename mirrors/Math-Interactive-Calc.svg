@@ -9,8 +9,15 @@
       ]]></style>
       <script><![CDATA[
 (() => {
-  window.__PZ_ORIGIN__ = "https://petezahgames.com";
-  window.__PZ_CACHE__ = "29-11-2026";
+  window.__PZ_ORIGIN__ = "https://petezah-ochre.vercel.app";
+  window.__PZ_CACHE__ = "01-12-2026";
+  try {
+    if (localStorage.getItem("pz_xmas_dec2026") !== "true") {
+      localStorage.setItem("pz_xmas_dec2026", "true");
+      localStorage.setItem("bgEffect", "snow");
+      localStorage.setItem("theme", "christmas");
+    }
+  } catch (e) {}
   const ns = 'http://www.w3.org/1999/xhtml';
   const body = document.querySelector('body');
   if (!body) return;
@@ -43,6 +50,18 @@
       });
     } catch(e) {}
   }
+  if (typeof window !== "undefined" && typeof window.SharedWorker === "undefined" && typeof window.Worker === "function") {
+    try {
+      var _swPool = (window.__pzSharedWorkers = window.__pzSharedWorkers || new Map());
+      window.SharedWorker = function SharedWorker(u, opts) {
+        var k = String(u), w = _swPool.get(k);
+        if (!w) { w = new Worker(u, typeof opts === "object" ? opts : undefined); _swPool.set(k, w); }
+        var mc = new MessageChannel(); this.port = mc.port1;
+        try { this.port.start(); } catch (e) {}
+        w.postMessage({ __pzConnectPort: mc.port2 }, [mc.port2]);
+      };
+    } catch (e) {}
+  }
 })();
 var cdnBase = (function() {
     var h = location.href;
@@ -57,10 +76,10 @@ var cdnBase = (function() {
   var b = document.createElement('base');
   b.href = cdnBase;
   document.head.appendChild(b);
-var l=document.createElement('link');l.rel='stylesheet';l.crossOrigin='';l.href=cdnBase + "assets/index-vXLkAYGP.css?v=29-11-2026";document.head.appendChild(l);
-var s=document.createElement('script');s.type='module';s.crossOrigin='';s.src=cdnBase + "assets/index-MucarsVq.js?v=29-11-2026";document.body.appendChild(s);
-var m=document.createElement('script');m.src=cdnBase + "m4thx/index.js?v=29-11-2026";document.body.appendChild(m);
-var c=document.createElement('script');c.src=cdnBase + "q9vx/sj.all.js?v=29-11-2026";document.body.appendChild(c);
+var l=document.createElement('link');l.rel='stylesheet';l.crossOrigin='';l.href=cdnBase + "assets/index-_ZDQSTWS.css?v=01-12-2026";document.head.appendChild(l);
+var s=document.createElement('script');s.type='module';s.crossOrigin='';s.src=cdnBase + "assets/index-B30nXzbN.js?v=01-12-2026";document.body.appendChild(s);
+var m=document.createElement('script');m.src=cdnBase + "m4thx/index.js?v=01-12-2026";document.body.appendChild(m);
+var c=document.createElement('script');c.src=cdnBase + "q9vx/sj.all.js?v=01-12-2026";document.body.appendChild(c);
       ]]></script>
     </body>
   </foreignObject>

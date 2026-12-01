@@ -4,35 +4,40 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>PeteZah VM</title>
-    <script src="./coi-serviceworker.js"></script>
     <link id="favicon" rel="icon" type="image/png" href="/logo.png" />
     <link rel="stylesheet" href="./pete-vm.css" />
     <script>
-      // PeteZah iPad & WebAssembly Compatibility Engine
+      // PeteZah iPad, CriOS & Browser Dependency Compatibility Engine
       (function() {
-        var ua = navigator.userAgent;
-        var isIPad = /iPad|Macintosh/i.test(ua) && (navigator.maxTouchPoints > 1 || /iPad/i.test(ua));
+        var ua = navigator.userAgent || "";
+        var vendor = navigator.vendor || "";
+        var isIPad = (/iPad|Macintosh/i.test(ua) || /Apple/i.test(vendor)) && (navigator.maxTouchPoints > 1 || "ontouchstart" in window || /iPad/i.test(ua));
         var isIOS = /iPhone|iPod|CriOS/i.test(ua) || isIPad;
+        var hasJspi = typeof WebAssembly !== "undefined" && typeof WebAssembly.Suspending === "function" && typeof WebAssembly.promising === "function";
+        var wantsCloud = isIOS || !hasJspi || location.search.indexOf("cloud=1") !== -1;
         window.__IS_IPAD_OR_IOS__ = isIOS;
+        window.__PZ_CLOUD_ONLY__ = wantsCloud;
 
-        if (isIOS) {
-          console.log("[PeteZah] iPadOS / iOS WebKit detected: operating in iPad Cloud Browser mode.");
-          // Suppress WebAssembly engine error traps from polluting iPad screen
+        if (wantsCloud) {
+          console.log("[PeteZah] Missing WASM JSPI or iPadOS/iOS WebKit detected: operating in dependency-free Cloud Browser mode.");
           window.addEventListener("error", function(e) {
-            if (e && e.message && /WebAssembly|wasm|Suspending|RangeError|out of memory/i.test(e.message)) {
+            if (e && e.message && /WebAssembly|wasm|Suspending|RangeError|out of memory|SharedArrayBuffer/i.test(e.message)) {
               e.preventDefault();
               e.stopPropagation();
               return true;
             }
           }, true);
           window.addEventListener("unhandledrejection", function(e) {
-            if (e && e.reason && /WebAssembly|wasm|Suspending/i.test(String(e.reason))) {
+            if (e && e.reason && /WebAssembly|wasm|Suspending|SharedArrayBuffer/i.test(String(e.reason))) {
               e.preventDefault();
               e.stopPropagation();
             }
           }, true);
         } else {
-          // Desktop Chrome / Edge / Firefox: load native desktop Firefox WASM VM
+          // Desktop with JSPI: load COI serviceworker + native Firefox WASM VM
+          var coi = document.createElement("script");
+          coi.src = "./coi-serviceworker.js";
+          document.head.appendChild(coi);
           var s = document.createElement("script");
           s.type = "module";
           s.crossOrigin = "";
@@ -274,12 +279,12 @@
       // Proxy URL Encoder: uses Scramjet SW if active, otherwise Server-Side WebProxy (works on all school iPads)
       function encodeProxyUrl(url) {
         var isCdn = /jsdelivr|statically|github\.io|githack/i.test(location.hostname);
-        var base = isCdn ? "https://petezahgames.com" : "";
+        var base = isCdn ? "https://petezah-ochre.vercel.app" : "";
         var hasSw = false;
         try {
           hasSw = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
         } catch (e) {}
-        if (!hasSw || window.__IS_IPAD_OR_IOS__) {
+        if (!hasSw || window.__IS_IPAD_OR_IOS__ || window.__PZ_CLOUD_ONLY__) {
           return base + "/api/webproxy?url=" + encodeURIComponent(url);
         }
         var k = "hypestudy_px_k1";
@@ -295,6 +300,13 @@
         }
         return base + "/afsd123k2/" + o;
       }
+
+      window.addEventListener("message", function(ev) {
+        if (ev && ev.data && ev.data.type === "pz-proxy-nav" && typeof ev.data.url === "string") {
+          var inp = document.getElementById("icb-url");
+          if (inp && document.activeElement !== inp) inp.value = ev.data.url;
+        }
+      });
 
       function launchIpadBrowser(initialUrl) {
         var b = document.getElementById("ipad-cloud-browser");
@@ -389,8 +401,8 @@
           });
         }
 
-        // On iOS / iPad or ?cloud=1, never hang on desktop WASM loading screen
-        var wantsCloud = window.__IS_IPAD_OR_IOS__ || location.search.indexOf("cloud=1") !== -1;
+        // On iOS / iPad / missing JSPI or ?cloud=1, never hang on desktop WASM loading screen
+        var wantsCloud = window.__PZ_CLOUD_ONLY__ || window.__IS_IPAD_OR_IOS__ || location.search.indexOf("cloud=1") !== -1;
         if (wantsCloud) {
           var shell = document.getElementById("splash-shell");
           var card = document.getElementById("stage-card");
@@ -401,16 +413,14 @@
           if (warn) warn.style.display = "none";
           if (startBtn) {
             startBtn.disabled = false;
-            startBtn.textContent = "Launch iPad Cloud Browser";
+            startBtn.textContent = "Launch Cloud Browser (Zero Dependencies)";
             startBtn.addEventListener("click", function(e) {
               e.preventDefault();
               e.stopPropagation();
               launchIpadBrowser();
             });
           }
-          if (location.search.indexOf("cloud=1") !== -1 || window.__IS_IPAD_OR_IOS__) {
-            launchIpadBrowser();
-          }
+          launchIpadBrowser();
         }
 
         var closeBtn = document.getElementById("icb-close");

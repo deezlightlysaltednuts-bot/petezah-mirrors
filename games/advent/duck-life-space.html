@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+
+
+<!-- Ultimate Game Stash file--> 
+<!-- For the regularly updating doc go to https://docs.google.com/document/d/1_FmH3BlSBQI7FGgAQL59-ZPe8eCxs35wel6JUyVaG8Q/ -->
+
+
+<html lang="en-us" style="height:100%">
+<base href="/api/cdn/cdn.jsdelivr.net/gh/bubbls/UGS-Assets@dfa34cd79508c1af7e83c42fdfdf0340260e1638/duck%20life%206/">
+<head>
+  <!-- pz-ipad-shim --><script>(function(){try{var P=/jsdelivr|githack|github\.io|statically/i.test(location.hostname)?'https://petezah-ochre.vercel.app/api/cdn/':'/api/cdn/';var RE=/^https?:\/\/(cdn\.jsdelivr\.net|rawcdn\.githack\.com|raw\.githack\.com|raw\.githubusercontent\.com|bait\.hbmc\.net)\//i;function rw(u){if(typeof u!=='string'||!u)return u;var m=u.match(RE);if(m)return P+m[1]+u.slice(m[0].length-1);if(u.indexOf('/api/cdn/')===0&&P.indexOf('https://')===0)return P+u.slice(9);return u;}function fixBases(){try{var bs=document.querySelectorAll("base[href]");for(var i=0;i<bs.length;i++){var h=bs[i].getAttribute("href");var n=rw(h);if(n!==h)bs[i].setAttribute("href",n);}}catch(e){}}fixBases();try{if(typeof MutationObserver!=="undefined"){var mo=new MutationObserver(fixBases);mo.observe(document.documentElement,{childList:true,subtree:true});}}catch(e){}if(typeof window.fetch==="function"){var of=window.fetch;window.fetch=function(inp,init){try{if(typeof inp==="string"){inp=rw(inp);}else if(inp&&inp.url){var nu=rw(inp.url);if(nu!==inp.url)inp=new Request(nu,inp);}}catch(e){}return of.call(this,inp,init);};}try{var ox=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){try{if(typeof u==="string")arguments[1]=rw(u);}catch(e){}return ox.apply(this,arguments);};}catch(e){}try{var osa=Element.prototype.setAttribute;Element.prototype.setAttribute=function(k,v){try{var lk=String(k).toLowerCase();if((lk==="src"||lk==="href")&&typeof v==="string")v=rw(v);}catch(e){}return osa.call(this,k,v);};}catch(e){}function patchProp(proto,prop){try{var d=Object.getOwnPropertyDescriptor(proto,prop);if(d&&d.set){Object.defineProperty(proto,prop,{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){return d.set.call(this,rw(v));}});}}catch(e){}}if(window.HTMLScriptElement)patchProp(HTMLScriptElement.prototype,"src");if(window.HTMLImageElement)patchProp(HTMLImageElement.prototype,"src");if(window.HTMLLinkElement)patchProp(HTMLLinkElement.prototype,"href");if(window.HTMLSourceElement)patchProp(HTMLSourceElement.prototype,"src");try{var OW=window.Worker;if(OW){window.Worker=function(u,o){var ru=typeof u==="string"?rw(u):u;return new OW(ru,o);};window.Worker.prototype=OW.prototype;}}catch(e){}if(('ontouchstart'in window)||navigator.maxTouchPoints>0){var ep=Element.prototype;if(ep&&!ep.requestPointerLock){ep.requestPointerLock=function(){return Promise.resolve();};}if(document&&!document.exitPointerLock){document.exitPointerLock=function(){};}if(ep&&!ep.requestFullscreen){ep.requestFullscreen=function(){if(this.webkitRequestFullscreen){try{this.webkitRequestFullscreen();}catch(e){}}return Promise.resolve();};}if(document&&!document.exitFullscreen){document.exitFullscreen=function(){if(document.webkitExitFullscreen){try{document.webkitExitFullscreen();}catch(e){}}return Promise.resolve();};}var ctxs=[];var OAC=window.AudioContext||window.webkitAudioContext;if(OAC&&!OAC.__pzw){var WAC=function(){var c=new OAC();ctxs.push(c);return c;};WAC.prototype=OAC.prototype;WAC.__pzw=1;if(window.AudioContext)window.AudioContext=WAC;if(window.webkitAudioContext)window.webkitAudioContext=WAC;}var unl=function(){for(var i=0;i<ctxs.length;i++){try{if(ctxs[i]&&ctxs[i].state==="suspended")ctxs[i].resume().catch(function(){});}catch(e){}}};document.addEventListener("touchstart",unl,{passive:true,capture:true});document.addEventListener("pointerdown",unl,{passive:true,capture:true});}}catch(e){}})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <title>Duck Life: Space - PeteZah Christmas</title>
+  <script src="Build/UnityLoader.js"></script> 
+  <script>
+    // --- utility to merge split parts ---
+    function mergeFiles(fileParts) {
+      return new Promise((resolve, reject) => {
+        let buffers = [];
+        function fetchPart(i) {
+          if (i >= fileParts.length) {
+            let mergedBlob = new Blob(buffers);
+            let mergedUrl = URL.createObjectURL(mergedBlob);
+            resolve(mergedUrl);
+            return;
+          }
+          fetch(fileParts[i])
+            .then(r => r.arrayBuffer())
+            .then(data => {
+              buffers.push(data);
+              fetchPart(i + 1);
+            })
+            .catch(reject);
+        }
+        fetchPart(0);
+      });
+    }
+
+    function getParts(file, start, end) {
+      let arr = [];
+      for (let i = start; i <= end; i++) {
+        arr.push(file + ".part" + i);
+      }
+      return arr;
+    }
+
+    function resizeUnityContainer() {
+      var container = document.getElementById("gameContainer");
+      container.style.width = window.innerWidth + "px";
+      container.style.height = window.innerHeight + "px";
+    }
+
+    window.addEventListener('resize', resizeUnityContainer);
+
+    // Minimal UnityProgress stub so onProgress callbacks won't fail when not using
+    // the full Unity generated loading UI. It tolerates number, object or
+    // 'complete' values and is intentionally small.
+    function UnityProgress(gameInstance, progress) {
+      try {
+        if (progress === 'complete') {
+          // nothing to do for now; user can add UI hide logic if desired
+          return;
+        }
+        var pct = 0;
+        if (typeof progress === 'number') pct = progress;
+        else if (progress && progress.loaded && progress.total) pct = progress.loaded / progress.total;
+        var txt = document.getElementById('loading-text');
+        if (txt) txt.textContent = 'Loading... ' + Math.round(pct * 100) + '%';
+      } catch (e) {
+        // swallow errors from the progress stub
+      }
+    }
+
+    // ---- MAIN LOADER ----
+    window.addEventListener("load", function () {
+      // 1. Load the original JSON config
+      fetch("Build/WebGL5Hooda.json")
+        .then(r => r.json())
+        .then(config => {
+          // 2. Merge split .data, .wasm.code, and .wasm.framework parts
+          return Promise.all([
+            mergeFiles(getParts("Build/WebGL5Hooda.data.unityweb", 1, 3)),
+            mergeFiles(getParts("Build/WebGL5Hooda.asm.code.unityweb", 1, 1)), 
+            mergeFiles(getParts("Build/WebGL5Hooda.asm.memory.unityweb", 1, 1)), // adjust part count if needed
+            mergeFiles(getParts("Build/WebGL5Hooda.asm.framework.unityweb", 1, 1)) // adjust part count if needed
+          ]).then(([dataUrl, asmCodeUrl, asmMemoryUrl, asmFrameworkUrl]) => {
+            config.dataUrl = dataUrl;
+            config.asmCodeUrl = asmCodeUrl;
+            config.asmMemoryUrl = asmMemoryUrl;
+            config.asmFrameworkUrl = asmFrameworkUrl;
+
+            // 4. Turn config back into a Blob JSON file
+            let blob = new Blob([JSON.stringify(config)], { type: "application/json" });
+            let blobUrl = URL.createObjectURL(blob);
+
+            // 5. Instantiate Unity with blob URL
+            window.gameInstance = UnityLoader.instantiate("gameContainer", blobUrl, {
+              onProgress: UnityProgress,
+              Module: {
+                onRuntimeInitialized: function () {
+                  resizeUnityContainer();
+                  let loadingText = document.querySelector("#loading-text");
+                  if (loadingText) loadingText.remove();
+                  // Hide Unity loading screen elements
+                  UnityProgress(window.gameInstance, 'complete');
+                }
+              }
+            });
+          });
+        })
+        .catch(err => {
+          console.error("Unity load failed:", err);
+        });
+    });
+  </script>
+  <style>html,body,canvas{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none;}#unity-mobile-warning,.unity-mobile-warning{display:none!important;}</style>
+</head>
+
+<body style="width:100%; height:100%; margin:0">
+  <div id="gameContainer" style="width:100%; height:100%;"></div>
+</body>
+
+</html>

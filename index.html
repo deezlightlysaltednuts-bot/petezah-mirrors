@@ -30,9 +30,28 @@ If you want to make the website better, the repository is open source, and my dm
     <meta name="mobile-web-app-capable" content="yes" />
     <script>
       (function () {
+        if (typeof window !== "undefined" && typeof window.SharedWorker === "undefined" && typeof window.Worker === "function") {
+          var pool = (window.__pzSharedWorkers = window.__pzSharedWorkers || new Map());
+          window.SharedWorker = function SharedWorker(url, opts) {
+            var key = String(url), w = pool.get(key);
+            if (!w) { w = new Worker(url, typeof opts === "object" ? opts : undefined); pool.set(key, w); }
+            var mc = new MessageChannel(); this.port = mc.port1;
+            try { this.port.start(); } catch (e) {}
+            w.postMessage({ __pzConnectPort: mc.port2 }, [mc.port2]);
+          };
+        }
+      })();
+    </script>
+    <script>
+      (function () {
         var k = "pz-eg";
         var g = "dl13";
         try {
+          if (localStorage.getItem("pz_xmas_dec2026") !== "true") {
+            localStorage.setItem("pz_xmas_dec2026", "true");
+            localStorage.setItem("bgEffect", "snow");
+            localStorage.setItem("theme", "christmas");
+          }
           if (localStorage.getItem(k) !== g) {
             localStorage.setItem(k, g);
             indexedDB.deleteDatabase("$scramjet");
@@ -170,21 +189,21 @@ If you want to make the website better, the repository is open source, and my dm
         display: none !important;
       }
     </style>
-    <script type="module" crossorigin src="./assets/index-MucarsVq.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/glyphs-CJcNsfZR.js">
-    <link rel="modulepreload" crossorigin href="./assets/datastore-ISXveVzG.js">
-    <link rel="modulepreload" crossorigin href="./assets/kinematics-Bf78AkPQ.js">
-    <link rel="modulepreload" crossorigin href="./assets/reading-list-DRGzB-E6.js">
-    <link rel="modulepreload" crossorigin href="./assets/portfolio-ZKppmU4l.js">
-    <link rel="modulepreload" crossorigin href="./assets/earth-science-DS_ZvawJ.js">
-    <link rel="modulepreload" crossorigin href="./assets/meteorology-DCpuKqM3.js">
-    <link rel="modulepreload" crossorigin href="./assets/algebra-CKRJGlMF.js">
-    <link rel="modulepreload" crossorigin href="./assets/geometry-UzoyAT31.js">
-    <link rel="modulepreload" crossorigin href="./assets/chemistry-lab-DjoYk_Rw.js">
-    <link rel="modulepreload" crossorigin href="./assets/modules-BQWzCSIw.js">
-    <link rel="modulepreload" crossorigin href="./assets/research-HDlXgM5R.js">
-    <link rel="modulepreload" crossorigin href="./assets/student-portal-DTCUudtG.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-vXLkAYGP.css">
+    <script type="module" crossorigin src="./assets/index-B30nXzbN.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/glyphs-DYC6TX4V.js">
+    <link rel="modulepreload" crossorigin href="./assets/datastore-SumDbkIA.js">
+    <link rel="modulepreload" crossorigin href="./assets/kinematics-Cfsc_9r1.js">
+    <link rel="modulepreload" crossorigin href="./assets/reading-list-DqIy1OQQ.js">
+    <link rel="modulepreload" crossorigin href="./assets/portfolio-XvJtgHIJ.js">
+    <link rel="modulepreload" crossorigin href="./assets/earth-science-kuZstlp9.js">
+    <link rel="modulepreload" crossorigin href="./assets/meteorology-BsLCSgtE.js">
+    <link rel="modulepreload" crossorigin href="./assets/algebra-eSSLmFlV.js">
+    <link rel="modulepreload" crossorigin href="./assets/geometry-BuV2Hgcg.js">
+    <link rel="modulepreload" crossorigin href="./assets/chemistry-lab-BRb_55KH.js">
+    <link rel="modulepreload" crossorigin href="./assets/modules-DrldHYpo.js">
+    <link rel="modulepreload" crossorigin href="./assets/research-ByEH8UBE.js">
+    <link rel="modulepreload" crossorigin href="./assets/student-portal-BvE7Z6ZP.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-_ZDQSTWS.css">
   </head>
   <body>
     <div id="root"></div>

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+
+
+<!-- Ultimate Game Stash file--> 
+<!-- For the regularly updating doc go to https://docs.google.com/document/d/1_FmH3BlSBQI7FGgAQL59-ZPe8eCxs35wel6JUyVaG8Q/ -->
+
+
+
+
+<html lang="en-us">
+  <base href="/api/cdn/cdn.jsdelivr.net/gh/bubbls/UGS-Assets@79091a3feb921044b3597bd32cea7357b43e2d9c/madalin-stunt-cars-2-main/">
+  <head>
+  <!-- pz-ipad-shim --><script>(function(){try{var P=/jsdelivr|githack|github\.io|statically/i.test(location.hostname)?'https://petezah-ochre.vercel.app/api/cdn/':'/api/cdn/';var RE=/^https?:\/\/(cdn\.jsdelivr\.net|rawcdn\.githack\.com|raw\.githack\.com|raw\.githubusercontent\.com|bait\.hbmc\.net)\//i;function rw(u){if(typeof u!=='string'||!u)return u;var m=u.match(RE);if(m)return P+m[1]+u.slice(m[0].length-1);if(u.indexOf('/api/cdn/')===0&&P.indexOf('https://')===0)return P+u.slice(9);return u;}function fixBases(){try{var bs=document.querySelectorAll("base[href]");for(var i=0;i<bs.length;i++){var h=bs[i].getAttribute("href");var n=rw(h);if(n!==h)bs[i].setAttribute("href",n);}}catch(e){}}fixBases();try{if(typeof MutationObserver!=="undefined"){var mo=new MutationObserver(fixBases);mo.observe(document.documentElement,{childList:true,subtree:true});}}catch(e){}if(typeof window.fetch==="function"){var of=window.fetch;window.fetch=function(inp,init){try{if(typeof inp==="string"){inp=rw(inp);}else if(inp&&inp.url){var nu=rw(inp.url);if(nu!==inp.url)inp=new Request(nu,inp);}}catch(e){}return of.call(this,inp,init);};}try{var ox=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){try{if(typeof u==="string")arguments[1]=rw(u);}catch(e){}return ox.apply(this,arguments);};}catch(e){}try{var osa=Element.prototype.setAttribute;Element.prototype.setAttribute=function(k,v){try{var lk=String(k).toLowerCase();if((lk==="src"||lk==="href")&&typeof v==="string")v=rw(v);}catch(e){}return osa.call(this,k,v);};}catch(e){}function patchProp(proto,prop){try{var d=Object.getOwnPropertyDescriptor(proto,prop);if(d&&d.set){Object.defineProperty(proto,prop,{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){return d.set.call(this,rw(v));}});}}catch(e){}}if(window.HTMLScriptElement)patchProp(HTMLScriptElement.prototype,"src");if(window.HTMLImageElement)patchProp(HTMLImageElement.prototype,"src");if(window.HTMLLinkElement)patchProp(HTMLLinkElement.prototype,"href");if(window.HTMLSourceElement)patchProp(HTMLSourceElement.prototype,"src");try{var OW=window.Worker;if(OW){window.Worker=function(u,o){var ru=typeof u==="string"?rw(u):u;return new OW(ru,o);};window.Worker.prototype=OW.prototype;}}catch(e){}if(('ontouchstart'in window)||navigator.maxTouchPoints>0){var ep=Element.prototype;if(ep&&!ep.requestPointerLock){ep.requestPointerLock=function(){return Promise.resolve();};}if(document&&!document.exitPointerLock){document.exitPointerLock=function(){};}if(ep&&!ep.requestFullscreen){ep.requestFullscreen=function(){if(this.webkitRequestFullscreen){try{this.webkitRequestFullscreen();}catch(e){}}return Promise.resolve();};}if(document&&!document.exitFullscreen){document.exitFullscreen=function(){if(document.webkitExitFullscreen){try{document.webkitExitFullscreen();}catch(e){}}return Promise.resolve();};}var ctxs=[];var OAC=window.AudioContext||window.webkitAudioContext;if(OAC&&!OAC.__pzw){var WAC=function(){var c=new OAC();ctxs.push(c);return c;};WAC.prototype=OAC.prototype;WAC.__pzw=1;if(window.AudioContext)window.AudioContext=WAC;if(window.webkitAudioContext)window.webkitAudioContext=WAC;}var unl=function(){for(var i=0;i<ctxs.length;i++){try{if(ctxs[i]&&ctxs[i].state==="suspended")ctxs[i].resume().catch(function(){});}catch(e){}}};document.addEventListener("touchstart",unl,{passive:true,capture:true});document.addEventListener("pointerdown",unl,{passive:true,capture:true});}}catch(e){}})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>Madalin Stunt Cars 2 - PeteZah Christmas</title>
+	<meta name="description" content="" />
+    <link rel="shortcut icon" href="TemplateData/favicon.ico">
+    <link rel="stylesheet" href="TemplateData/style.css">
+    <style>html,body,canvas{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none;}#unity-mobile-warning,.unity-mobile-warning{display:none!important;}</style>
+</head>
+  <body>
+    <div id="unity-container" class="unity-desktop" style="width: 100%; height: 100%; overflow: hidden">
+      <canvas id="unity-canvas" style="width: 100%; height: 100%; overflow: hidden"></canvas>
+      <div id="unity-loading-bar">
+        <div id="unity-logo"></div>
+        <div id="unity-progress-bar-empty">
+          <div id="unity-progress-bar-full"></div>
+        </div>
+      </div>
+      <div id="unity-mobile-warning">
+        WebGL builds are not supported on mobile devices.
+      </div>
+    </div>
+
+    
+    <script>
+      window.mergedBlobUrls = {};
+      window.assetsReady = false;
+
+      async function mergeSplitFile(fileUrlBase, numParts = 2) {
+        const partUrls = Array.from({ length: numParts }, (_, i) => 
+          `${fileUrlBase}.part${i + 1}`
+        );
+
+        try {
+          const responses = await Promise.all(
+            partUrls.map(url => fetch(url))
+          );
+
+          if (responses.some(r => !r.ok)) {
+            return null;
+          }
+
+          const parts = await Promise.all(
+            responses.map(r => r.arrayBuffer())
+          );
+
+          const combinedBlob = new Blob(parts, {
+            type: 'application/octet-stream'
+          });
+
+          return URL.createObjectURL(combinedBlob);
+        } catch (error) {
+          return null;
+        }
+      }
+
+      function setupXHRInterceptor() {
+        if (window.xhrInterceptorInstalled) {
+          return;
+        }
+        
+        const originalOpen = XMLHttpRequest.prototype.open;
+        const originalSend = XMLHttpRequest.prototype.send;
+
+        XMLHttpRequest.prototype.open = function(method, url, ...args) {
+          this._url = url;
+          this._method = method;
+          this._args = args;
+          
+          let finalUrl = url;
+          const decodedUrl = decodeURIComponent(url);
+          
+          for (const [filename, blobUrl] of Object.entries(window.mergedBlobUrls)) {
+            if (url.includes(encodeURIComponent(filename)) || 
+                decodedUrl.includes(filename) || 
+                url.includes(filename)) {
+              finalUrl = blobUrl;
+              break;
+            }
+          }
+          
+          return originalOpen.call(this, method, finalUrl, ...args);
+        };
+
+        XMLHttpRequest.prototype.send = function(...args) {
+          const xhr = this;
+          
+          if (!window.assetsReady) {
+            const checkReady = setInterval(() => {
+              if (window.assetsReady) {
+                clearInterval(checkReady);
+                originalSend.apply(xhr, args);
+              }
+            }, 50);
+            return;
+          }
+          
+          return originalSend.apply(this, args);
+        };
+        
+        window.xhrInterceptorInstalled = true;
+      }
+
+      function setupFetchInterceptor() {
+        if (window.fetchInterceptorInstalled) {
+          return;
+        }
+
+        const originalFetch = window.fetch;
+        window.fetch = function(url, ...args) {
+          let finalUrl = url;
+          const decodedUrl = typeof url === 'string' ? decodeURIComponent(url) : '';
+          
+          for (const [filename, blobUrl] of Object.entries(window.mergedBlobUrls)) {
+            if ((typeof url === 'string' && 
+                (url.includes(encodeURIComponent(filename)) || 
+                 decodedUrl.includes(filename) || 
+                 url.includes(filename)))) {
+              finalUrl = blobUrl;
+              break;
+            }
+          }
+          
+          return originalFetch.call(this, finalUrl, ...args);
+        };
+
+        window.fetchInterceptorInstalled = true;
+      }
+
+      async function prepareGameAssets() {
+        try {
+          window.assetsReady = false;
+          delete window.xhrInterceptorInstalled;
+          delete window.fetchInterceptorInstalled;
+          window.mergedBlobUrls = {};
+          
+          setupXHRInterceptor();
+          setupFetchInterceptor();
+          
+          const filesToMerge = [
+            { filename: 'Build/2881e08eb5ef6d1313a056a853f1e70e.data', parts: 4 },
+            { filename: 'Build/280b9fbb57351bcf404d56998a2c7cd6.wasm', parts: 2 }
+          ];
+          
+          for (const file of filesToMerge) {
+            const blobUrl = await mergeSplitFile(file.filename, file.parts);
+            if (blobUrl) {
+              window.mergedBlobUrls[file.filename] = blobUrl;
+            }
+          }
+          
+          window.assetsPrepared = true;
+          window.assetsReady = true;
+          
+        } catch (error) {
+          window.assetsPrepared = false;
+          window.assetsReady = true;
+        }
+      }
+
+      prepareGameAssets().then(() => {
+        initUnity();
+      });
+
+      function initUnity() {
+        var buildUrl = "Build";
+        var loaderUrl = buildUrl + "/a5013994377aa0aac510762ebd51490c.js";
+        var config = {
+          dataUrl: buildUrl + "/2881e08eb5ef6d1313a056a853f1e70e.data",
+          frameworkUrl: buildUrl + "/dab36e07008a1d11fa2089882edbec3c.js",
+          codeUrl: buildUrl + "/280b9fbb57351bcf404d56998a2c7cd6.wasm",
+          streamingAssetsUrl: "StreamingAssets",
+          companyName: "Madalin Games",
+          productName: "Madalin Stunt Cars 2",
+          productVersion: "3.1.0",
+        };
+   
+        var container = document.querySelector("#unity-container");
+        var canvas = document.querySelector("#unity-canvas");
+        var loadingBar = document.querySelector("#unity-loading-bar");
+        var progressBarFull = document.querySelector("#unity-progress-bar-full");
+        var mobileWarning = document.querySelector("#unity-mobile-warning");
+
+        if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+          container.className = "unity-mobile";
+          config.devicePixelRatio = 1;
+          mobileWarning.style.display = "block";
+          setTimeout(() => {
+            mobileWarning.style.display = "none";
+          }, 5000);
+        }
+        canvas.style.background = "url('" + buildUrl + "/821652a7ba86ba5731dc5409d399d903.jpg') center / cover";
+        loadingBar.style.display = "block";
+
+        var script = document.createElement("script");
+        script.src = loaderUrl;
+        script.onload = () => {
+          createUnityInstance(canvas, config, (progress) => {
+            progressBarFull.style.width = 100 * progress + "%";
+          }).then((unityInstance) => {
+            loadingBar.style.display = "none";
+          }).catch((message) => {
+            alert(message);
+          });
+        };
+        document.body.appendChild(script);
+      }
+    </script>
+  </body>
+</html>

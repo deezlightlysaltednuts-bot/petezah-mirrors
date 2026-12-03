@@ -1,382 +1,326 @@
-<!-- Ultimate Game Stash file-->
-<!-- For the regularly updating doc go to https://docs.google.com/document/d/1_FmH3BlSBQI7FGgAQL59-ZPe8eCxs35wel6JUyVaG8Q/ -->
-<!-- Made by Genizy-->
-
-<!doctype html>
+<!DOCTYPE html>
 <html>
-  <head>
+<head>
   <!-- pz-ipad-shim --><script>(function(){try{var P=/jsdelivr|githack|github\.io|statically/i.test(location.hostname)?'https://petezah-ochre.vercel.app/api/cdn/':'/api/cdn/';var WP=/jsdelivr|githack|github\.io|statically/i.test(location.hostname)?'https://petezah-ochre.vercel.app/api/webproxy?url=':'/api/webproxy?url=';function rw(u){if(u&&typeof u==='object'&&typeof u.href==='string')u=u.href;if(typeof u!=='string'||!u)return u;if(u.indexOf('/api/cdn/')!==-1||u.indexOf('/api/webproxy')!==-1)return u.indexOf('/api/cdn/')===0&&P.indexOf('https://')===0?P+u.slice(9):u;if(/^(?:data:|blob:|about:|javascript:|mailto:|ws:|wss:|#)/i.test(u))return u;if(u.indexOf('//')===0)u='https:'+u;var m=u.match(/^https?:\/\/([^/?#]+)(\/[^#?]*)?(\?[^#]*)?(#.*)?$/i);if(m){var h=m[1].toLowerCase();if(h===location.host.toLowerCase()||h==='petezah-ochre.vercel.app')return u;if(/(?:googletagmanager\.com|google-analytics\.com|googlesyndication\.com|doubleclick\.net|cloudflareinsights\.com|imasdk\.googleapis\.com|adplox|popads)/i.test(h))return 'data:text/javascript,';return P+m[1]+(m[2]||'/')+(m[3]||'')+(m[4]||'');}return u;}function rwi(u){if(u&&typeof u==='object'&&typeof u.href==='string')u=u.href;if(typeof u!=='string'||!u)return u;if(u.indexOf('/api/cdn/')!==-1||u.indexOf('/api/webproxy')!==-1||/^(?:data:|blob:|about:|javascript:|#)/i.test(u))return u;if(u.indexOf('//')===0)u='https:'+u;var m=u.match(/^https?:\/\/([^/?#]+)/i);if(m&&m[1].toLowerCase()!==location.host.toLowerCase()&&m[1].toLowerCase()!=='petezah-ochre.vercel.app')return WP+encodeURIComponent(u);return rw(u);}function fixBases(){try{var bs=document.querySelectorAll("base[href]");for(var i=0;i<bs.length;i++){var h=bs[i].getAttribute("href");var n=rw(h);if(n!==h)bs[i].setAttribute("href",n);}}catch(e){}}fixBases();try{if(typeof MutationObserver!=="undefined"){var mo=new MutationObserver(fixBases);mo.observe(document.documentElement,{childList:true,subtree:true});}}catch(e){}if(typeof window.fetch==="function"){var of=window.fetch;window.fetch=function(inp,init){try{if(typeof inp==="string"){inp=rw(inp);}else if(inp instanceof URL){inp=rw(inp.href);}else if(inp&&inp.url){var nu=rw(inp.url);if(nu!==inp.url)inp=new Request(nu,inp);}}catch(e){}var uStr=typeof inp==="string"?inp:(inp&&inp.url)||"";var p=of.call(window,inp,init);if(uStr.indexOf("/api/cdn/")!==-1){return p.then(function(r){if(r&&r.status>=502&&r.status<=504){return new Promise(function(res){setTimeout(function(){res(of.call(window,inp,init));},350);});}return r;},function(err){return new Promise(function(res,rej){setTimeout(function(){of.call(window,inp,init).then(res,rej);},350);});});}return p;};}try{var ox=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){try{if(typeof u==="string"||(u&&typeof u.href==="string"))arguments[1]=rw(u);}catch(e){}return ox.apply(this,arguments);};}catch(e){}try{var osa=Element.prototype.setAttribute;Element.prototype.setAttribute=function(k,v){try{var lk=String(k).toLowerCase();if((lk==="src"||lk==="href"||lk==="data-src")&&(typeof v==="string"||(v&&v.href))){v=(this.tagName==="IFRAME"&&lk==="src")?rwi(v):rw(v);}}catch(e){}return osa.call(this,k,v);};}catch(e){}function patchProp(proto,prop,fn){try{var d=Object.getOwnPropertyDescriptor(proto,prop);if(d&&d.set){Object.defineProperty(proto,prop,{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){return d.set.call(this,fn(v));}});}}catch(e){}}if(window.HTMLScriptElement)patchProp(HTMLScriptElement.prototype,"src",rw);if(window.HTMLImageElement)patchProp(HTMLImageElement.prototype,"src",rw);if(window.HTMLLinkElement)patchProp(HTMLLinkElement.prototype,"href",rw);if(window.HTMLSourceElement)patchProp(HTMLSourceElement.prototype,"src",rw);if(window.HTMLAudioElement)patchProp(HTMLAudioElement.prototype,"src",rw);if(window.HTMLMediaElement)patchProp(HTMLMediaElement.prototype,"src",rw);if(window.HTMLIFrameElement)patchProp(HTMLIFrameElement.prototype,"src",rwi);try{if(window.Audio){var OA=window.Audio;window.Audio=function(u){return new OA(typeof u==="string"?rw(u):u);};window.Audio.prototype=OA.prototype;}}catch(e){}try{if(typeof WebAssembly!=="undefined"&&typeof WebAssembly.instantiateStreaming==="function"){var ois=WebAssembly.instantiateStreaming;WebAssembly.instantiateStreaming=function(src,imp){return Promise.resolve(ois.call(WebAssembly,src,imp)).catch(function(){return Promise.resolve(src).then(function(r){return r.clone?r.clone().arrayBuffer():r.arrayBuffer();}).then(function(buf){return WebAssembly.instantiate(buf,imp);});});};}}catch(e){}try{var OW=window.Worker;if(OW){window.Worker=function(u,o){var ru=rw(typeof u==="string"?u:(u&&u.href?u.href:u));if(typeof ru==="string"&&(!o||o.type!=="module")&&ru.indexOf("/api/cdn/")!==-1&&typeof Blob!=="undefined"&&URL.createObjectURL){try{var abs=new URL(ru,location.href).href;var b=new Blob(["(function(){var P='"+location.origin+"/api/cdn/';function rw(u){if(u&&typeof u==='object'&&u.href)u=u.href;if(typeof u!=='string'||!u||u.indexOf('/api/cdn/')!==-1||/^(?:data:|blob:|about:|#)/i.test(u))return u;if(u.indexOf('//')===0)u='https:'+u;var m=u.match(/^https?:\\/\\/([^/?#]+)(\\/.*)?$/i);if(m&&m[1].toLowerCase()!=='"+location.host.toLowerCase()+"')return P+m[1]+(m[2]||'/');return u;}var of=self.fetch;if(of)self.fetch=function(i,n){try{if(typeof i==='string')i=rw(i);else if(i&&i.url){var nu=rw(i.url);if(nu!==i.url)i=new Request(nu,i);}}catch(e){}return of.call(self,i,n);};var oi=self.importScripts;if(oi)self.importScripts=function(){var a=[];for(var j=0;j<arguments.length;j++)a.push(rw(arguments[j]));return oi.apply(self,a);};oi.call(self,"+JSON.stringify(abs)+");})();"],{type:"application/javascript"});return new OW(URL.createObjectURL(b),o);}catch(ex){}}return new OW(ru,o);};window.Worker.prototype=OW.prototype;}}catch(e){}if(('ontouchstart'in window)||navigator.maxTouchPoints>0){var ep=Element.prototype;if(ep&&!ep.requestPointerLock){ep.requestPointerLock=function(){return Promise.resolve();};}if(document&&!document.exitPointerLock){document.exitPointerLock=function(){};}if(ep&&!ep.requestFullscreen){ep.requestFullscreen=function(){if(this.webkitRequestFullscreen){try{this.webkitRequestFullscreen();}catch(e){}}return Promise.resolve();};}if(document&&!document.exitFullscreen){document.exitFullscreen=function(){if(document.webkitExitFullscreen){try{document.webkitExitFullscreen();}catch(e){}}return Promise.resolve();};}var ctxs=[];var OAC=window.AudioContext||window.webkitAudioContext;if(OAC&&!OAC.__pzw){var WAC=function(){var c=arguments.length?new OAC(arguments[0]):new OAC();ctxs.push(c);return c;};WAC.prototype=OAC.prototype;WAC.__pzw=1;if(window.AudioContext)window.AudioContext=WAC;if(window.webkitAudioContext)window.webkitAudioContext=WAC;}var unl=function(){for(var i=0;i<ctxs.length;i++){try{if(ctxs[i]&&ctxs[i].state==="suspended")ctxs[i].resume().catch(function(){});}catch(e){}}};document.addEventListener("touchstart",unl,{passive:true,capture:true});document.addEventListener("touchend",unl,{passive:true,capture:true});document.addEventListener("pointerdown",unl,{passive:true,capture:true});document.addEventListener("click",unl,{passive:true,capture:true});}}catch(e){}})();</script>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta charset="utf-8" />
-    <base href="/api/cdn/cdn.jsdelivr.net/gh/bubblfan/sprunki/" />
-    <title>Sprunki Incredibox - PeteZah Christmas</title>
-    <style>
-      body {
-        color: #ffffff;
-        font-family: sans-serif;
-        overflow: hidden;
-        margin: 0;
-        padding: 0;
-      }
-      :root,
-      body.is-fullscreen {
-        background-color: #000000;
-      }
-      [hidden] {
-        display: none !important;
-      }
-      h1 {
-        font-weight: normal;
-      }
-      a {
-        color: inherit;
-        text-decoration: underline;
-        cursor: pointer;
-      }
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <base href="/api/cdn/raw.githubusercontent.com/deezlightlysaltednuts-bot/petezah-mirrors/assets/sprunki-incredibox/">
+  <meta charset="utf-8">
+  
+  <title>Sprunki</title>
+  <style>
+    body {
+      color: #ffffff;
+      font-family: sans-serif;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+    }
+    :root, body.is-fullscreen {
+      background-color: #000000;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    h1 {
+      font-weight: normal;
+    }
+    a {
+      color: inherit;
+      text-decoration: underline;
+      cursor: pointer;
+    }
 
-      #app,
-      #loading,
-      #error,
-      #launch {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-      }
-      .screen {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        cursor: default;
-        user-select: none;
-        -webkit-user-select: none;
-        background-color: #000000;
-      }
-      #launch {
-        background-color: rgba(0, 0, 0, 0.7);
-        cursor: pointer;
-      }
-      .green-flag {
-        width: 80px;
-        height: 80px;
-        padding: 16px;
-        border-radius: 100%;
-        background: rgba(255, 255, 255, 0.75);
-        border: 3px solid hsla(0, 100%, 100%, 1);
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        box-sizing: border-box;
-      }
-      #loading {
-      }
-      .progress-bar-outer {
-        border: 1px solid currentColor;
-        height: 10px;
-        width: 200px;
-        max-width: 200px;
-      }
-      .progress-bar-inner {
-        height: 100%;
-        width: 0;
-        background-color: currentColor;
-      }
-      .loading-text,
-      noscript {
-        font-weight: normal;
-        font-size: 36px;
-        margin: 0 0 16px;
-      }
-      .loading-image {
-        margin: 0 0 16px;
-      }
-      #error-message,
-      #error-stack {
-        font-family: monospace;
-        max-width: 600px;
-        white-space: pre-wrap;
-        user-select: text;
-        -webkit-user-select: text;
-      }
-      #error-stack {
-        text-align: left;
-        max-height: 200px;
-        overflow: auto;
-      }
-      .control-button {
-        width: 2rem;
-        height: 2rem;
-        padding: 0.375rem;
-        margin-top: 0.5rem;
-        margin-bottom: 0.5rem;
-        user-select: none;
-        -webkit-user-select: none;
-        cursor: pointer;
-        border: 0;
-        border-radius: 4px;
-      }
-      .control-button-highlight:hover {
-        background: #ff4c4c26;
-      }
-      .control-button-highlight.active {
-        background: #ff4c4c59;
-      }
-      .fullscreen-button {
-        background: white;
-      }
-      .standalone-fullscreen-button {
-        position: absolute;
-        top: 0;
-        right: 0;
-        background-color: rgba(0, 0, 0, 0.5);
-        border-radius: 0 0 0 4px;
-        padding: 4px;
-        cursor: pointer;
-      }
-      .sc-canvas {
-        cursor: auto;
-      }
-      .sc-monitor-root[data-opcode^="data_"] .sc-monitor-value-color {
-        background-color: #ff8c1a;
-      }
-      .sc-monitor-row-value-outer {
-        background-color: #fc662c;
-      }
-      .sc-monitor-row-value-editing .sc-monitor-row-value-outer {
-        background-color: #e25b27;
-      }
-    </style>
-    <meta name="theme-color" content="#000000" />
-    <style>html,body,canvas{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none;}#unity-mobile-warning,.unity-mobile-warning{display:none!important;}</style>
+    #app, #loading, #error, #launch {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: default;
+      user-select: none;
+      -webkit-user-select: none;
+      background-color: #000000;
+    }
+    #launch {
+      background-color: rgba(0, 0, 0, 0.7);
+      cursor: pointer;
+    }
+    .green-flag {
+      width: 80px;
+      height: 80px;
+      padding: 16px;
+      border-radius: 100%;
+      background: rgba(255, 255, 255, 0.75);
+      border: 3px solid hsla(0, 100%, 100%, 1);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-sizing: border-box;
+    }
+    #loading {
+      
+    }
+    .progress-bar-outer {
+      border: 1px solid currentColor;
+      height: 10px;
+      width: 200px;
+      max-width: 200px;
+    }
+    .progress-bar-inner {
+      height: 100%;
+      width: 0;
+      background-color: currentColor;
+    }
+    .loading-text, noscript {
+      font-weight: normal;
+      font-size: 36px;
+      margin: 0 0 16px;
+    }
+    .loading-image {
+      margin: 0 0 16px;
+    }
+    #error-message, #error-stack {
+      font-family: monospace;
+      max-width: 600px;
+      white-space: pre-wrap;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    #error-stack {
+      text-align: left;
+      max-height: 200px;
+      overflow: auto;
+    }
+    .control-button {
+      width: 2rem;
+      height: 2rem;
+      padding: 0.375rem;
+      margin-top: 0.5rem;
+      margin-bottom: 0.5rem;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: pointer;
+      border: 0;
+      border-radius: 4px;
+    }
+    .control-button-highlight:hover {
+      background: #ff4c4c26;
+    }
+    .control-button-highlight.active {
+      background: #ff4c4c59;
+    }
+    .fullscreen-button {
+      background: white;
+    }
+    .standalone-fullscreen-button {
+      position: absolute;
+      top: 0;
+      right: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      border-radius: 0 0 0 4px;
+      padding: 4px;
+      cursor: pointer;
+    }
+    .sc-canvas {
+      cursor: auto;
+    }
+    .sc-monitor-root[data-opcode^="data_"] .sc-monitor-value-color {
+      background-color: #ff8c1a;
+    }
+    .sc-monitor-row-value-outer {
+      background-color: #fc662c;
+    }
+    .sc-monitor-row-value-editing .sc-monitor-row-value-outer {
+      background-color: #e25b27;
+    }
+    
+  </style>
+  <meta name="theme-color" content="#000000">
+  
+  <style>html,body,canvas{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none;}#unity-mobile-warning,.unity-mobile-warning{display:none!important;}</style>
 </head>
-  <body>
-    <div id="app"></div>
+<body>
+  <div id="app"></div>
 
-    <div id="launch" class="screen" hidden title="Click to start">
-      <div class="green-flag">
-        <svg viewBox="0 0 16.63 17.5" width="42" height="44">
-          <defs>
-            <style>
-              .cls-1,
-              .cls-2 {
-                fill: #4cbf56;
-                stroke: #45993d;
-                stroke-linecap: round;
-                stroke-linejoin: round;
-              }
-              .cls-2 {
-                stroke-width: 1.5px;
-              }
-            </style>
-          </defs>
-          <path
-            class="cls-1"
-            d="M.75,2A6.44,6.44,0,0,1,8.44,2h0a6.44,6.44,0,0,0,7.69,0V12.4a6.44,6.44,0,0,1-7.69,0h0a6.44,6.44,0,0,0-7.69,0"
-          />
-          <line class="cls-2" x1="0.75" y1="16.75" x2="0.75" y2="0.75" />
-        </svg>
-      </div>
+  <div id="launch" class="screen" hidden title="Click to start">
+    <div class="green-flag">
+      <svg viewBox="0 0 16.63 17.5" width="42" height="44">
+        <defs><style>.cls-1,.cls-2{fill:#4cbf56;stroke:#45993d;stroke-linecap:round;stroke-linejoin:round;}.cls-2{stroke-width:1.5px;}</style></defs>
+        <path class="cls-1" d="M.75,2A6.44,6.44,0,0,1,8.44,2h0a6.44,6.44,0,0,0,7.69,0V12.4a6.44,6.44,0,0,1-7.69,0h0a6.44,6.44,0,0,0-7.69,0"/>
+        <line class="cls-2" x1="0.75" y1="16.75" x2="0.75" y2="0.75"/>
+      </svg>
     </div>
+  </div>
 
-    <div id="loading" class="screen">
-      <noscript>Enable JavaScript</noscript>
+  <div id="loading" class="screen">
+    <noscript>Enable JavaScript</noscript>
+    
+    
+    <div class="progress-bar-outer"><div class="progress-bar-inner" id="loading-inner"></div></div>
+  </div>
 
-      <div class="progress-bar-outer">
-        <div class="progress-bar-inner" id="loading-inner"></div>
-      </div>
-    </div>
+  <div id="error" class="screen" hidden>
+    <h1>Error</h1>
+    <details>
+      <summary id="error-message"></summary>
+      <p id="error-stack"></p>
+    </details>
+  </div>
 
-    <div id="error" class="screen" hidden>
-      <h1>Error</h1>
-      <details>
-        <summary id="error-message"></summary>
-        <p id="error-stack"></p>
-      </details>
-    </div>
+  <script src="script.js"></script>
+  <script>
+    const appElement = document.getElementById('app');
+    const launchScreen = document.getElementById('launch');
+    const loadingScreen = document.getElementById('loading');
+    const loadingInner = document.getElementById('loading-inner');
+    const errorScreen = document.getElementById('error');
+    const errorScreenMessage = document.getElementById('error-message');
+    const errorScreenStack = document.getElementById('error-stack');
 
-    <script src="script.js"></script>
-    <script>
-      const appElement = document.getElementById("app");
-      const launchScreen = document.getElementById("launch");
-      const loadingScreen = document.getElementById("loading");
-      const loadingInner = document.getElementById("loading-inner");
-      const errorScreen = document.getElementById("error");
-      const errorScreenMessage = document.getElementById("error-message");
-      const errorScreenStack = document.getElementById("error-stack");
+    const handleError = (error) => {
+      console.error(error);
+      if (!errorScreen.hidden) return;
+      errorScreen.hidden = false;
+      errorScreenMessage.textContent = '' + error;
+      let debug = error && error.stack || 'no stack';
+      debug += '\nUser agent: ' + navigator.userAgent;
+      errorScreenStack.textContent = debug;
+    };
+    const setProgress = (progress) => {
+      if (loadingInner) loadingInner.style.width = progress * 100 + '%';
+    };
+    const interpolate = (a, b, t) => a + t * (b - a);
 
-      const handleError = (error) => {
-        console.error(error);
-        if (!errorScreen.hidden) return;
-        errorScreen.hidden = false;
-        errorScreenMessage.textContent = "" + error;
-        let debug = (error && error.stack) || "no stack";
-        debug += "\nUser agent: " + navigator.userAgent;
-        errorScreenStack.textContent = debug;
+    try {
+      setProgress(0.1);
+
+      const scaffolding = new Scaffolding.Scaffolding();
+      scaffolding.width = 480;
+      scaffolding.height = 360;
+      scaffolding.resizeMode = "preserve-ratio";
+      scaffolding.editableLists = false;
+      scaffolding.usePackagedRuntime = true;
+      scaffolding.setup();
+      scaffolding.appendTo(appElement);
+
+      const vm = scaffolding.vm;
+      window.scaffolding = scaffolding;
+      window.vm = scaffolding.vm;
+      window.Scratch = {
+        vm,
+        renderer: vm.renderer,
+        audioEngine: vm.runtime.audioEngine,
+        bitmapAdapter: vm.runtime.v2BitmapAdapter,
+        videoProvider: vm.runtime.ioDevices.video.provider
       };
-      const setProgress = (progress) => {
-        if (loadingInner) loadingInner.style.width = progress * 100 + "%";
-      };
-      const interpolate = (a, b, t) => a + t * (b - a);
+
+      scaffolding.setUsername("player####".replace(/#/g, () => Math.floor(Math.random() * 10)));
+      scaffolding.setAccentColor("#ff4c4c");
 
       try {
-        setProgress(0.1);
-
-        const scaffolding = new Scaffolding.Scaffolding();
-        scaffolding.width = 480;
-        scaffolding.height = 360;
-        scaffolding.resizeMode = "preserve-ratio";
-        scaffolding.editableLists = false;
-        scaffolding.usePackagedRuntime = true;
-        scaffolding.setup();
-        scaffolding.appendTo(appElement);
-
-        const vm = scaffolding.vm;
-        window.scaffolding = scaffolding;
-        window.vm = scaffolding.vm;
-        window.Scratch = {
-          vm,
-          renderer: vm.renderer,
-          audioEngine: vm.runtime.audioEngine,
-          bitmapAdapter: vm.runtime.v2BitmapAdapter,
-          videoProvider: vm.runtime.ioDevices.video.provider,
-        };
-
-        scaffolding.setUsername(
-          "player####".replace(/#/g, () => Math.floor(Math.random() * 10)),
-        );
-        scaffolding.setAccentColor("#ff4c4c");
-
-        try {
-          scaffolding.addCloudProvider(
-            new Scaffolding.Cloud.WebSocketProvider(
-              [
-                "wss://clouddata.turbowarp.org",
-                "wss://clouddata.turbowarp.xyz",
-              ],
-              "p4-@Incredibox - Sprunki.sb3",
-            ),
-          );
-        } catch (error) {
-          console.error(error);
-        }
-
-        vm.setTurboMode(true);
-        if (vm.setInterpolation) vm.setInterpolation(false);
-        if (vm.setFramerate) vm.setFramerate(60);
-        if (vm.renderer.setUseHighQualityRender)
-          vm.renderer.setUseHighQualityRender(false);
-        if (vm.setRuntimeOptions)
-          vm.setRuntimeOptions({
-            fencing: true,
-            miscLimits: true,
-            maxClones: 300,
-          });
-        if (vm.setCompilerOptions)
-          vm.setCompilerOptions({
-            enabled: true,
-            warpTimer: false,
-          });
-        if (vm.renderer.setMaxTextureDimension)
-          vm.renderer.setMaxTextureDimension(2048);
-        if (vm.runtime.setEnforcePrivacy) vm.runtime.setEnforcePrivacy(false);
-
-        if (typeof ScaffoldingAddons !== "undefined") {
-          ScaffoldingAddons.run(scaffolding, {
-            gamepad: false,
-            pointerlock: false,
-            specialCloudBehaviors: false,
-            unsafeCloudBehaviors: false,
-            pause: false,
-          });
-        }
-
-        scaffolding.setExtensionSecurityManager({
-          getSandboxMode: () => "unsandboxed",
-          canLoadExtensionFromProject: () => true,
-        });
-        for (const extension of []) {
-          vm.extensionManager.loadExtensionURL(extension);
-        }
-      } catch (e) {
-        handleError(e);
+        scaffolding.addCloudProvider(new Scaffolding.Cloud.WebSocketProvider(["wss://clouddata.turbowarp.org","wss://clouddata.turbowarp.xyz"], "p4-@Incredibox - Sprunki.sb3"));
+      } catch (error) {
+        console.error(error);
       }
-    </script>
 
+      vm.setTurboMode(true);
+      if (vm.setInterpolation) vm.setInterpolation(false);
+      if (vm.setFramerate) vm.setFramerate(60);
+      if (vm.renderer.setUseHighQualityRender) vm.renderer.setUseHighQualityRender(false);
+      if (vm.setRuntimeOptions) vm.setRuntimeOptions({
+        fencing: true,
+        miscLimits: true,
+        maxClones: 300,
+      });
+      if (vm.setCompilerOptions) vm.setCompilerOptions({
+        enabled: true,
+        warpTimer: false
+      });
+      if (vm.renderer.setMaxTextureDimension) vm.renderer.setMaxTextureDimension(2048);
+      if (vm.runtime.setEnforcePrivacy) vm.runtime.setEnforcePrivacy(false);
+
+      if (typeof ScaffoldingAddons !== 'undefined') {
+        ScaffoldingAddons.run(scaffolding, {"gamepad":false,"pointerlock":false,"specialCloudBehaviors":false,"unsafeCloudBehaviors":false,"pause":false});
+      }
+
+      scaffolding.setExtensionSecurityManager({
+        getSandboxMode: () => 'unsandboxed',
+        canLoadExtensionFromProject: () => true
+      });
+      for (const extension of []) {
+        vm.extensionManager.loadExtensionURL(extension);
+      }
+
+    } catch (e) {
+      handleError(e);
+    }
+  </script>
+  
+  
     <script>
-      const getProjectData = (function () {
+      const getProjectData = (function() {
         const storage = scaffolding.storage;
         storage.onprogress = (total, loaded) => {
           setProgress(interpolate(0.2, 0.98, loaded / total));
         };
-
+        
         storage.addWebStore(
           [
             storage.AssetType.ImageVector,
             storage.AssetType.ImageBitmap,
             storage.AssetType.Sound,
-            storage.AssetType.Font,
-          ].filter((i) => i),
-          (asset) =>
-            new URL(
-              "/api/cdn/cdn.jsdelivr.net/gh/bubblfan/sprunki/assets/" +
-                asset.assetId +
-                "." +
-                asset.dataFormat,
-              location,
-            ).href,
+            storage.AssetType.Font
+          ].filter(i => i),
+          (asset) => new URL('/api/cdn/raw.githubusercontent.com/deezlightlysaltednuts-bot/petezah-mirrors/assets/sprunki-incredibox/assets/' + asset.assetId + '.' + asset.dataFormat, location).href
         );
-        return () =>
-          new Promise((resolve, reject) => {
-            const xhr = new XMLHttpRequest();
-            xhr.onload = () => {
-              resolve(xhr.response);
-            };
-            xhr.onerror = () => {
-              if (location.protocol === "file:") {
-                reject(
-                  new Error(
-                    'Zip environment must be used on a website, not on a local file. To fix this error, use the "Plain HTML" environment instead.',
-                  ),
-                );
-              } else {
-                reject(new Error("Request to load project data failed."));
-              }
-            };
-            xhr.onprogress = (e) => {
-              if (e.lengthComputable) {
-                setProgress(interpolate(0.1, 0.2, e.loaded / e.total));
-              }
-            };
-            xhr.responseType = "arraybuffer";
-            xhr.open(
-              "GET",
-              "/api/cdn/cdn.jsdelivr.net/gh/bubblfan/sprunki/assets/project.json",
-            );
-            xhr.send();
-          });
+        return () => new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.onload = () => {
+          resolve(xhr.response);
+        };
+        xhr.onerror = () => {
+          if (location.protocol === 'file:') {
+            reject(new Error('Zip environment must be used on a website, not on a local file. To fix this error, use the "Plain HTML" environment instead.'));
+          } else {
+            reject(new Error('Request to load project data failed.'));
+          }
+        };
+        xhr.onprogress = (e) => {
+          if (e.lengthComputable) {
+            setProgress(interpolate(0.1, 0.2, e.loaded / e.total));
+          }
+        };
+        xhr.responseType = 'arraybuffer';
+        xhr.open('GET', "/api/cdn/raw.githubusercontent.com/deezlightlysaltednuts-bot/petezah-mirrors/assets/sprunki-incredibox/assets/project.json");
+        xhr.send();
+      });
       })();
     </script>
-    <script>
-      const run = async () => {
-        const projectData = await getProjectData();
-        await scaffolding.loadProject(projectData);
-        setProgress(1);
-        loadingScreen.hidden = true;
-        if (false) {
+  <script>
+    const run = async () => {
+      const projectData = await getProjectData();
+      await scaffolding.loadProject(projectData);
+      setProgress(1);
+      loadingScreen.hidden = true;
+      if (false) {
+        scaffolding.start();
+      } else {
+        launchScreen.hidden = false;
+        launchScreen.addEventListener('click', () => {
+          launchScreen.hidden = true;
           scaffolding.start();
-        } else {
-          launchScreen.hidden = false;
-          launchScreen.addEventListener("click", () => {
-            launchScreen.hidden = true;
-            scaffolding.start();
-          });
-          launchScreen.focus();
-        }
-      };
-      run().catch(handleError);
-    </script>
-  </body>
+        });
+        launchScreen.focus();
+      }
+    };
+    run().catch(handleError);
+  </script>
+</body>
 </html>

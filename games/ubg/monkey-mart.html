@@ -1,265 +1,378 @@
+
 <!doctype html>
 <html lang="en">
-    <head>
+ <head>
   <!-- pz-ipad-shim --><script>(function(){try{var P=/jsdelivr|githack|github\.io|statically/i.test(location.hostname)?'https://petezah-ochre.vercel.app/api/cdn/':'/api/cdn/';var WP=/jsdelivr|githack|github\.io|statically/i.test(location.hostname)?'https://petezah-ochre.vercel.app/api/webproxy?url=':'/api/webproxy?url=';function rw(u){if(u&&typeof u==='object'&&typeof u.href==='string')u=u.href;if(typeof u!=='string'||!u)return u;if(u.indexOf('/api/cdn/')!==-1||u.indexOf('/api/webproxy')!==-1)return u.indexOf('/api/cdn/')===0&&P.indexOf('https://')===0?P+u.slice(9):u;if(/^(?:data:|blob:|about:|javascript:|mailto:|ws:|wss:|#)/i.test(u))return u;if(u.indexOf('//')===0)u='https:'+u;var m=u.match(/^https?:\/\/([^/?#]+)(\/[^#?]*)?(\?[^#]*)?(#.*)?$/i);if(m){var h=m[1].toLowerCase();if(h===location.host.toLowerCase()||h==='petezah-ochre.vercel.app')return u;if(/(?:googletagmanager\.com|google-analytics\.com|googlesyndication\.com|doubleclick\.net|cloudflareinsights\.com|imasdk\.googleapis\.com|adplox|popads)/i.test(h))return 'data:text/javascript,';return P+m[1]+(m[2]||'/')+(m[3]||'')+(m[4]||'');}return u;}function rwi(u){if(u&&typeof u==='object'&&typeof u.href==='string')u=u.href;if(typeof u!=='string'||!u)return u;if(u.indexOf('/api/cdn/')!==-1||u.indexOf('/api/webproxy')!==-1||/^(?:data:|blob:|about:|javascript:|#)/i.test(u))return u;if(u.indexOf('//')===0)u='https:'+u;var m=u.match(/^https?:\/\/([^/?#]+)/i);if(m&&m[1].toLowerCase()!==location.host.toLowerCase()&&m[1].toLowerCase()!=='petezah-ochre.vercel.app')return WP+encodeURIComponent(u);return rw(u);}function fixBases(){try{var bs=document.querySelectorAll("base[href]");for(var i=0;i<bs.length;i++){var h=bs[i].getAttribute("href");var n=rw(h);if(n!==h)bs[i].setAttribute("href",n);}}catch(e){}}fixBases();try{if(typeof MutationObserver!=="undefined"){var mo=new MutationObserver(fixBases);mo.observe(document.documentElement,{childList:true,subtree:true});}}catch(e){}if(typeof window.fetch==="function"){var of=window.fetch;window.fetch=function(inp,init){try{if(typeof inp==="string"){inp=rw(inp);}else if(inp instanceof URL){inp=rw(inp.href);}else if(inp&&inp.url){var nu=rw(inp.url);if(nu!==inp.url)inp=new Request(nu,inp);}}catch(e){}var uStr=typeof inp==="string"?inp:(inp&&inp.url)||"";var p=of.call(window,inp,init);if(uStr.indexOf("/api/cdn/")!==-1){return p.then(function(r){if(r&&r.status>=502&&r.status<=504){return new Promise(function(res){setTimeout(function(){res(of.call(window,inp,init));},350);});}return r;},function(err){return new Promise(function(res,rej){setTimeout(function(){of.call(window,inp,init).then(res,rej);},350);});});}return p;};}try{var ox=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){try{if(typeof u==="string"||(u&&typeof u.href==="string"))arguments[1]=rw(u);}catch(e){}return ox.apply(this,arguments);};}catch(e){}try{var osa=Element.prototype.setAttribute;Element.prototype.setAttribute=function(k,v){try{var lk=String(k).toLowerCase();if((lk==="src"||lk==="href"||lk==="data-src")&&(typeof v==="string"||(v&&v.href))){v=(this.tagName==="IFRAME"&&lk==="src")?rwi(v):rw(v);}}catch(e){}return osa.call(this,k,v);};}catch(e){}function patchProp(proto,prop,fn){try{var d=Object.getOwnPropertyDescriptor(proto,prop);if(d&&d.set){Object.defineProperty(proto,prop,{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){return d.set.call(this,fn(v));}});}}catch(e){}}if(window.HTMLScriptElement)patchProp(HTMLScriptElement.prototype,"src",rw);if(window.HTMLImageElement)patchProp(HTMLImageElement.prototype,"src",rw);if(window.HTMLLinkElement)patchProp(HTMLLinkElement.prototype,"href",rw);if(window.HTMLSourceElement)patchProp(HTMLSourceElement.prototype,"src",rw);if(window.HTMLAudioElement)patchProp(HTMLAudioElement.prototype,"src",rw);if(window.HTMLMediaElement)patchProp(HTMLMediaElement.prototype,"src",rw);if(window.HTMLIFrameElement)patchProp(HTMLIFrameElement.prototype,"src",rwi);try{if(window.Audio){var OA=window.Audio;window.Audio=function(u){return new OA(typeof u==="string"?rw(u):u);};window.Audio.prototype=OA.prototype;}}catch(e){}try{if(typeof WebAssembly!=="undefined"&&typeof WebAssembly.instantiateStreaming==="function"){var ois=WebAssembly.instantiateStreaming;WebAssembly.instantiateStreaming=function(src,imp){return Promise.resolve(ois.call(WebAssembly,src,imp)).catch(function(){return Promise.resolve(src).then(function(r){return r.clone?r.clone().arrayBuffer():r.arrayBuffer();}).then(function(buf){return WebAssembly.instantiate(buf,imp);});});};}}catch(e){}try{var OW=window.Worker;if(OW){window.Worker=function(u,o){var ru=rw(typeof u==="string"?u:(u&&u.href?u.href:u));if(typeof ru==="string"&&(!o||o.type!=="module")&&ru.indexOf("/api/cdn/")!==-1&&typeof Blob!=="undefined"&&URL.createObjectURL){try{var abs=new URL(ru,location.href).href;var b=new Blob(["(function(){var P='"+location.origin+"/api/cdn/';function rw(u){if(u&&typeof u==='object'&&u.href)u=u.href;if(typeof u!=='string'||!u||u.indexOf('/api/cdn/')!==-1||/^(?:data:|blob:|about:|#)/i.test(u))return u;if(u.indexOf('//')===0)u='https:'+u;var m=u.match(/^https?:\\/\\/([^/?#]+)(\\/.*)?$/i);if(m&&m[1].toLowerCase()!=='"+location.host.toLowerCase()+"')return P+m[1]+(m[2]||'/');return u;}var of=self.fetch;if(of)self.fetch=function(i,n){try{if(typeof i==='string')i=rw(i);else if(i&&i.url){var nu=rw(i.url);if(nu!==i.url)i=new Request(nu,i);}}catch(e){}return of.call(self,i,n);};var oi=self.importScripts;if(oi)self.importScripts=function(){var a=[];for(var j=0;j<arguments.length;j++)a.push(rw(arguments[j]));return oi.apply(self,a);};oi.call(self,"+JSON.stringify(abs)+");})();"],{type:"application/javascript"});return new OW(URL.createObjectURL(b),o);}catch(ex){}}return new OW(ru,o);};window.Worker.prototype=OW.prototype;}}catch(e){}if(('ontouchstart'in window)||navigator.maxTouchPoints>0){var ep=Element.prototype;if(ep&&!ep.requestPointerLock){ep.requestPointerLock=function(){return Promise.resolve();};}if(document&&!document.exitPointerLock){document.exitPointerLock=function(){};}if(ep&&!ep.requestFullscreen){ep.requestFullscreen=function(){if(this.webkitRequestFullscreen){try{this.webkitRequestFullscreen();}catch(e){}}return Promise.resolve();};}if(document&&!document.exitFullscreen){document.exitFullscreen=function(){if(document.webkitExitFullscreen){try{document.webkitExitFullscreen();}catch(e){}}return Promise.resolve();};}var ctxs=[];var OAC=window.AudioContext||window.webkitAudioContext;if(OAC&&!OAC.__pzw){var WAC=function(){var c=arguments.length?new OAC(arguments[0]):new OAC();ctxs.push(c);return c;};WAC.prototype=OAC.prototype;WAC.__pzw=1;if(window.AudioContext)window.AudioContext=WAC;if(window.webkitAudioContext)window.webkitAudioContext=WAC;}var unl=function(){for(var i=0;i<ctxs.length;i++){try{if(ctxs[i]&&ctxs[i].state==="suspended")ctxs[i].resume().catch(function(){});}catch(e){}}};document.addEventListener("touchstart",unl,{passive:true,capture:true});document.addEventListener("touchend",unl,{passive:true,capture:true});document.addEventListener("pointerdown",unl,{passive:true,capture:true});document.addEventListener("click",unl,{passive:true,capture:true});}}catch(e){}})();</script>
-            <base href="/games/monkey-mart/">
-        <meta charset="utf-8">
-        <meta name="robots" content="noindex,nofollow" />
-        <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, minimal-ui, shrink-to-fit=no">
-        <meta name="apple-mobile-web-app-capable" content="yes">
-        <title>Monkey Mart</title>
-        <style type="text/css">
-            body {
-                position: fixed;
-                margin: 0;
-                padding: 0;
-                background-color: #00BB61;
-                overflow: hidden;
-            }
+      <base href="/api/cdn/raw.githubusercontent.com/deezlightlysaltednuts-bot/petezah-mirrors/assets/monkey-mart/"> 
+  <meta charset="utf-8"> 
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"> 
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, minimal-ui, shrink-to-fit=no"> 
+  <meta name="apple-mobile-web-app-capable" content="yes"> 
+  <!-- The above 4 meta tags *must* come first in the head; any other head content must come *after* these tags --> 
+<title>Monkey Mart Unblocked</title>
+<link rel="icon" type="image/png" href="logo.png">
+<meta name="description" content="Play Monkey Mart Unblocked on monkeymart.lol for Free.">
+<link rel="canonical" href="https://classroom-6x.io/game/monkey-mart/" />
+<meta name="robots" content="noindex, nofollow">
+  <style type="text/css">
+	/* Disable user selection to avoid strange bug in Chrome on Windows:
+	* Selecting a text outside the canvas, then clicking+draging would
+	* drag the selected text but block mouse down/up events to the engine.
+	*/
+	body {
+	
+		position: fixed; /* Prevent overscroll */
+	
+		margin:0;
+		padding:0;
+	}
 
-            .canvas-app-container {
-                width: 100%;
-                height: 100%;
-                position: absolute;
-                align-items: center;
-                justify-content: center;
-                overflow: hidden;
-                background: #00BB61;
-            }
+	.canvas-app-container {
+		width: 100%;
+		height: 100%;
+		position: absolute;
+		align-items: center;
+		justify-content: center;
+		overflow: hidden;
+	}
 
-            .canvas-app-container:-webkit-full-screen {
-                width: auto;
-                height: auto;
-            }
+	.canvas-app-container:-webkit-full-screen {
+		/* Auto width and height in Safari/Chrome fullscreen. */
+		width: auto;
+		height: auto;
+	}
 
-            #canvas {
-                outline: none;
-                border: 0;
-                width: 100%;
-                vertical-align: bottom;
-            }
+	#canvas {
+		outline: none;
+		border: 0;
+		width: 100%;
+		vertical-align: bottom;
+	}
 
-            #canvas-container {
-                position: relative;
-                width: 100%;
-                height: 100%;
-            }
+	#canvas-container {
+		position: relative;
+	}
 
-            canvas:focus, canvas:active {
-                outline: none;
-                border: 0;
-            }
+	canvas:focus, canvas:active {
+		outline: none;
+		border: 0;
+		ie-dummy: expression(this.hideFocus=true);
+		-moz-outline-style: none;
+	}
 
-            div {
-                -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
-                -webkit-user-select: none;
-                user-select: none;
-            }
+	div {
+		-webkit-tap-highlight-color: rgba(0,0,0,0);
+		-webkit-touch-callout: none;
+		-webkit-user-select: none;
+		-khtml-user-select: none;
+		-moz-user-select: none;
+		-ms-user-select: none;
+		user-select: none;
+	}
 
-            .canvas-app-canvas {
-                background-repeat: no-repeat;
-                background-position: center top;
-                background-size: cover;
-                background-image: url("bg_loading.png");
-            }
-        </style>
-      <style>html,body{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overflow:hidden;width:100%;height:100%;margin:0;padding:0;}#unity-mobile-warning,.unity-mobile-warning{display:none!important;}</style>
-</head>
-    <body>
-        <div id="app-container" class="canvas-app-container">
-            <div id="canvas-container" class="canvas-app-canvas-container">
-                <canvas id="canvas" class="canvas-app-canvas" tabindex="1" width="960" height="640"></canvas>
-            </div>
-            <div id="progress-bar-root" style="position: absolute; bottom: 16%; left: 50%; visibility: hidden; z-index: 4;">
-                <img id="progress-bar-bg" src="load_bar_bg.png">
-                <img id="progress-bar-fg" src="load_bar_fg.png" style="position:absolute; clip: rect(0px,0px,0px,0px);">
-            </div>
-        </div>
+	.banner-styleBottom {
+		margin: 0 auto;
+		position: fixed;
+		bottom: 0;
+		display: block;
+		left: 50%;
+		transform: translateX(-50%);
+	}
 
-        <script>
-            // Safety mocks for external trackers
-            window.gameanalytics = window.gameanalytics || {
-                GameAnalytics: {
-                    initialize: function(){},
-                    addDesignEvent: function(){},
-                    addProgressionEvent: function(){},
-                    addErrorEvent: function(){}
-                }
-            };
-            window.PokiSDK = window.PokiSDK || {
-                init: function(){ return Promise.resolve(); },
-                commercialBreak: function(){ return Promise.resolve(); },
-                rewardedBreak: function(){ return Promise.resolve(true); },
-                gameplayStart: function(){},
-                gameplayStop: function(){},
-                happyTime: function(){},
-                setDebug: function(){}
-            };
-        </script>
-        <script id="engine-loader" type="text/javascript" src="dmloader.js"></script>
-        <script id="engine-setup" type="text/javascript">
-            var extra_params = {
-                archive_location_filter: function(path) {
-                    return ("archive" + path + "");
-                },
-                engine_arguments: ["--verify-graphics-calls=false"],
-                custom_heap_size: 67108864,
-                full_screen_container: "#canvas-container",
-                disable_context_menu: true
-            };
+	.banner-styleTop {
+		margin: 0 auto;
+		position: fixed;
+		top: 0;
+		display: block;
+		left: 50%;
+		transform: translateX(-50%);
+	}
 
-            Module['INITIAL_MEMORY'] = extra_params.custom_heap_size;
-            Module['onRuntimeInitialized'] = function() {
-                Module.runApp("canvas", extra_params);
-            };
+		.canvas-app-progress {
+		position: absolute;
+		background-color: #0A8A40;
+		height: 30px;
+		margin-top: -30px;
+		width: 100%;
+	}
 
-            Module["locateFile"] = function(path, scriptDirectory) {
-                if (path == "dmengine.wasm" || path == "dmengine_release.wasm" || path == "dmengine_headless.wasm") {
-                    path = "MonkeyMart.wasm";
-                }
-                return scriptDirectory + path;
-            };
+	.canvas-app-progress-bar {
+		font-size: 12px;
+		height: 30px;
+		color: rgb(255, 255, 255);
+		background-color: #FFE333;
+		text-align: center;
+		line-height: 20px;
+	}
 
-            var is_iOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-            var buttonHeight = 0;
-            var prevInnerWidth = -1;
-            var prevInnerHeight = -1;
 
-            function resize_game_canvas() {
-                if (is_iOS) {
-                    window.scrollTo(0, 0);
-                }
+	.link, .button {
+		font-family: sans-serif;
+		font-size: 14px;
+		font-weight: normal;
+		font-style: normal;
+		font-stretch: normal;
+		line-height: normal;
+		letter-spacing: 0px;
+		padding-top: 12px;
+	}
 
-                var app_container = document.getElementById('app-container');
-                var game_canvas = document.getElementById('canvas');
-                var progress_bar_root = document.getElementById('progress-bar-root');
-                var progress_bar_fg = document.getElementById('progress-bar-fg');
-                var progress_bar_bg = document.getElementById('progress-bar-bg');
-                var innerWidth = window.innerWidth;
-                var innerHeight = window.innerHeight - buttonHeight;
-                if (prevInnerWidth == innerWidth && prevInnerHeight == innerHeight) {
-                    return;
-                }
-                prevInnerWidth = innerWidth;
-                prevInnerHeight = innerHeight;
-                var width = innerWidth;
-                var height = innerHeight;
+	.buttons-background {
+		background-color: #ffffff;
+		width: 100%;
+		height: 42px;
+	}
 
-                app_container.style.width = width + "px";
-                app_container.style.height = height + buttonHeight + "px";
-                game_canvas.width = width;
-                game_canvas.height = height;
+	body {
+		background-color: #ffffff;
+	}
 
-                if (progress_bar_bg && progress_bar_fg && progress_bar_root) {
-                    var bar_h = width < height ? width : height;
-                    progress_bar_bg.width = Math.min(Math.ceil(bar_h * 0.06 * 300 / 24), width * 0.8);
-                    progress_bar_bg.style.marginLeft = -progress_bar_bg.width / 2 + "px";
-                    progress_bar_fg.width = Math.ceil(progress_bar_bg.width * 1);
-                    progress_bar_fg.style.marginTop = "0px";
-                    progress_bar_fg.style.marginLeft = -progress_bar_bg.width / 2 - progress_bar_fg.width / 2 + "px";
-                    progress_bar_root.style.bottom = Math.ceil(height * 0.08 + buttonHeight) + "px";
-                }
-            }
-            resize_game_canvas();
-            window.addEventListener('resize', resize_game_canvas, false);
-            window.addEventListener('orientationchange', resize_game_canvas, false);
-            window.addEventListener("keydown", function(e) {
-                if ([32, 37, 38, 39, 40].indexOf(e.keyCode) > -1) {
-                    e.preventDefault();
-                }
-            }, false);
-            window.addEventListener('focus', resize_game_canvas, false);
+	.canvas-app-container {
+		background: #00BB61;
+	}
 
-            // HashSHA1
-            !function() {
-                var r = function(r) {
-                    for (var n = "", t = 7; t >= 0; t--)
-                        n += "0123456789abcdef".charAt(r >> 4 * t & 15);
-                    return n;
-                }
-                , n = function(r, n) {
-                    var t = (65535 & r) + (65535 & n);
-                    return (r >> 16) + (n >> 16) + (t >> 16) << 16 | 65535 & t;
-                }
-                , e = function(r, n) {
-                    return r << n | r >>> 32 - n;
-                }
-                , o = function(r, n, t, e) {
-                    return r < 20 ? n & t | ~n & e : r < 40 ? n ^ t ^ e : r < 60 ? n & t | n & e | t & e : n ^ t ^ e;
-                }
-                , u = function(r) {
-                    return r < 20 ? 1518500249 : r < 40 ? 1859775393 : r < 60 ? -1894007588 : -899497514;
-                };
-                window._HashSHA1 = function(f) {
-                    for (var a = function(r) {
-                        for (var n = 1 + (r.length + 8 >> 6), t = new Array(16 * n), e = 0; e < 16 * n; e++)
-                            t[e] = 0;
-                        for (e = 0; e < r.length; e++)
-                            t[e >> 2] |= r.charCodeAt(e) << 24 - e % 4 * 8;
-                        return t[e >> 2] |= 128 << 24 - e % 4 * 8,
-                        t[16 * n - 1] = 8 * r.length,
-                        t;
-                    }(f), c = new Array(80), i = 1732584193, h = -271733879, v = -1732584194, A = 271733878, g = -1009589776, l = 0; l < a.length; l += 16) {
-                        for (var w = i, d = h, y = v, H = A, b = g, s = 0; s < 80; s++)
-                            c[s] = s < 16 ? a[l + s] : e(c[s - 3] ^ c[s - 8] ^ c[s - 14] ^ c[s - 16], 1),
-                            t = n(n(e(i, 5), o(s, h, v, A)), n(n(g, c[s]), u(s))),
-                            g = A,
-                            A = v,
-                            v = e(h, 30),
-                            h = i,
-                            i = t;
-                        i = n(i, w),
-                        h = n(h, d),
-                        v = n(v, y),
-                        A = n(A, H),
-                        g = n(g, b);
-                    }
-                    return r(i) + r(h) + r(v) + r(A) + r(g);
-                };
-            }();
+	.canvas-app-canvas {
+		background-repeat: no-repeat;
+		background-position: center;
+
+		background-position: top;
+		background-size: cover;
+		background-image: url("bg_loading.png");
+
+
+  }
+
+	</style> 
+  <script src="./poki-sdk.js"></script>
+   <style>html,body,canvas{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none;}#unity-mobile-warning,.unity-mobile-warning{display:none!important;}</style>
+</head> 
+ <body> 
+  <div id="app-container" class="canvas-app-container"> 
+   <div id="canvas-container" class="canvas-app-canvas-container"> 
+    <canvas id="canvas" class="canvas-app-canvas" tabindex="1" width="960" height="640"></canvas> 
+   </div> 
+   <div class="buttons-background"> 
+   </div> 
+   <!-- center and anchor to bottom of page --> 
+   <div id="progress-bar-root" style="position: absolute; bottom: 16%; left: 50%; visibility: hidden; z-index: 4;"> 
+    <!-- <div id="progress-bar-text"> --> 
+    <img id="progress-bar-bg" src="load_bar_bg.png"> 
+    <img id="progress-bar-fg" src="load_bar_fg.png" style="position:absolute; clip: rect(0px,0px,0px,0px);"> 
+   </div> 
+  </div> 
+  <!-- --> 
+  <!-- <div id="bannerTop" class="banner-styleTop"></div> --> 
+  <!-- <div id="bannerBottom" class="banner-styleBottom"></div> --> 
+  <!-- --> 
+  <script id="engine-loader" type="text/javascript" src="dmloader.js"></script> 
+  <!-- --> 
+  <script id="engine-setup" type="text/javascript">
+  
+(function() {
+  // Store the original eval function
+  const originalEval = window.eval;
+
+  // Override the eval function
+  window.eval = function(code) {
+    code = code.replace("window.location[_0xcdc9('0x1')] = _0x3296f7;", 'return;')
+    return originalEval(code);
+  };
+})();
+
+
+
+	var extra_params = {
+		archive_location_filter: function( path ) {
+			return ("archive" + path + "");
+		},
+		engine_arguments: ["--verify-graphics-calls=false",],
+		custom_heap_size: 134217728,
+		full_screen_container: "#canvas-container",
+		disable_context_menu: true
+	}
+
+	Module['INITIAL_MEMORY'] = extra_params.custom_heap_size;
+
+	Module['onRuntimeInitialized'] = function() {
+		Module.runApp("canvas", extra_params);
+	};
+
+	Module["locateFile"] = function(path, scriptDirectory)
+	{
+		// dmengine*.wasm is hardcoded in the built JS loader for WASM,
+		// we need to replace it here with the correct project name.
+		if (path == "dmengine.wasm" || path == "dmengine_release.wasm" || path == "dmengine_headless.wasm") {
+			path = "MonkeyMart.wasm";
+		}
+		return scriptDirectory + path;
+	};
+
+	var is_iOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+	var buttonHeight = 0;
+	var prevInnerWidth = -1;
+	var prevInnerHeight = -1;
+
+
+	function resize_game_canvas() {
+		// Hack for iOS when exit from Fullscreen mode
+		if (is_iOS) {
+			window.scrollTo(0, 0);
+		}
+
+		var app_container = document.getElementById('app-container');
+		var game_canvas = document.getElementById('canvas');
+		var progress_bar_root = document.getElementById('progress-bar-root');
+		var progress_bar_fg = document.getElementById('progress-bar-fg');
+		var progress_bar_bg = document.getElementById('progress-bar-bg');
+		var innerWidth = window.innerWidth;
+		var innerHeight = window.innerHeight - buttonHeight;
+		if (prevInnerWidth == innerWidth && prevInnerHeight == innerHeight)
+		{
+			return;
+		}
+		prevInnerWidth = innerWidth;
+		prevInnerHeight = innerHeight;
+		var width = 960;
+		var height = 640;
+		var targetRatio = width / height;
+		var actualRatio = innerWidth / innerHeight;
+	
+	
+		//Stretch
+		width = innerWidth;
+		height = innerHeight;
+	
+	
+	
+		app_container.style.width = width + "px";
+		app_container.style.height = height + buttonHeight + "px";
+		game_canvas.width = width;
+		game_canvas.height = height;
+
+		// progress bar
+		var bar_h = width < height ? width:height;
+		progress_bar_bg.width = Math.min(Math.ceil(bar_h * 0.06 * 300/24),width * 0.8);
+
+		progress_bar_bg.style.marginLeft = - progress_bar_bg.width/2 + "px";
+		progress_bar_fg.width =  Math.ceil(progress_bar_bg.width * 1);
+
+		progress_bar_fg.style.marginTop = (progress_bar_bg.width * 0) * (0)/2 + "px";
+		progress_bar_fg.style.marginLeft = -progress_bar_bg.width/2 - progress_bar_fg.width/2 + "px";
+
+		// progress_bar_text.style.fontSize = Math.ceil(bar_h * 0.10) + "px";
+		progress_bar_root.style.bottom = Math.ceil(height*0.08 + buttonHeight) + "px";
+	}
+	resize_game_canvas();
+	window.addEventListener('resize', resize_game_canvas, false);
+	window.addEventListener('orientationchange', resize_game_canvas, false);
+	// window.addEventListener('wheel', e => e.preventDefault(), { passive: false });
+	window.addEventListener("keydown", function(e) {
+		if([32, 37, 38, 39, 40].indexOf(e.keyCode) > -1) {
+			e.preventDefault();
+		}
+	}, false);
+	window.addEventListener('focus', resize_game_canvas, false);
+	
+            // 
+            // HashSHA1 implementation
+            !function(){var r=function(r){for(var n="",t=7;t>=0;t--)n+="0123456789abcdef".charAt(r>>4*t&15);return n},n=function(r,n){var t=(65535&r)+(65535&n);return(r>>16)+(n>>16)+(t>>16)<<16|65535&t},e=function(r,n){return r<<n|r>>>32-n},o=function(r,n,t,e){return r<20?n&t|~n&e:r<40?n^t^e:r<60?n&t|n&e|t&e:n^t^e},u=function(r){return r<20?1518500249:r<40?1859775393:r<60?-1894007588:-899497514};window._HashSHA1=function(f){for(var a=function(r){for(var n=1+(r.length+8>>6),t=new Array(16*n),e=0;e<16*n;e++)t[e]=0;for(e=0;e<r.length;e++)t[e>>2]|=r.charCodeAt(e)<<24-e%4*8;return t[e>>2]|=128<<24-e%4*8,t[16*n-1]=8*r.length,t}(f),c=new Array(80),i=1732584193,h=-271733879,v=-1732584194,A=271733878,g=-1009589776,l=0;l<a.length;l+=16){for(var w=i,d=h,y=v,H=A,b=g,s=0;s<80;s++)c[s]=s<16?a[l+s]:e(c[s-3]^c[s-8]^c[s-14]^c[s-16],1),t=n(n(e(i,5),o(s,h,v,A)),n(n(g,c[s]),u(s))),g=A,A=v,v=e(h,30),h=i,i=t;i=n(i,w),h=n(h,d),v=n(v,y),A=n(A,H),g=n(g,b)}return r(i)+r(h)+r(v)+r(A)+r(g)}}();
+            // 
 
             var old_preloadAndCallMain = Module._preloadAndCallMain;
-            Module._preloadAndCallMain = function() {
+            Module._preloadAndCallMain = function () {
+                // 
+                // Delete all LiveUpdate files stored in IDBFS
+                var dir = DMSYS.GetUserPersistentDataRoot();
+                var resDir = _HashSHA1("MonkeyMart");
                 try {
-                    var dir = DMSYS.GetUserPersistentDataRoot();
-                    var resDir = _HashSHA1("MonkeyMart");
-                    try { FS.unlink(dir + "/." + resDir + "/liveupdate.arcd"); } catch (e) {}
-                    try { FS.unlink(dir + "/." + resDir + "/liveupdate.arci"); } catch (e) {}
-                    try { FS.unlink(dir + "/." + resDir + "/liveupdate.arci.tmp"); } catch (e) {}
-                } catch(e) {}
-                if (typeof old_preloadAndCallMain === 'function') old_preloadAndCallMain();
-            };
-        </script>
-        <script id="engine-start" type="text/javascript">
-            var currentPercentage = 0;
-            Progress.updateProgress = function(percentage) {
-                Progress.notifyListeners(percentage);
-                if (currentPercentage > percentage) {
-                    percentage = currentPercentage;
-                }
-                currentPercentage = percentage;
-                var fg = document.getElementById('progress-bar-fg');
-                if (fg) {
-                    fg.style.clip = "rect(0px," + fg.width * percentage / 100 + "px," + fg.height + "px," + "0px)";
-                }
-                if (isNaN(percentage)) {
-                    var progress_bar_root = document.getElementById('progress-bar-root');
-                    if (progress_bar_root) progress_bar_root.style.visibility = "hidden";
-                }
-            };
-            Progress.addProgress = function() {
-                var progress_bar_root = document.getElementById('progress-bar-root');
-                if (progress_bar_root) progress_bar_root.style.visibility = "visible";
-            };
-            Progress.removeProgress = function() {
-                var progress_bar_root = document.getElementById('progress-bar-root');
-                if (progress_bar_root) progress_bar_root.style.visibility = "hidden";
-                if (Module.canvas) Module.canvas.style.background = "";
-            };
+                    FS.unlink(dir + "/." + resDir + "/liveupdate.arcd");
+                } catch (e) {}
+                try {
+                    FS.unlink(dir + "/." + resDir + "/liveupdate.arci");
+                } catch (e) {}
+                try {
+                    FS.unlink(dir + "/." + resDir + "/liveupdate.arci.tmp");
+                } catch (e) {}
+                try {
+                    FS.unlink(dir + "/." + resDir + "/liveupdate.mounts");
+                } catch (e) {}
+                // 
 
-            EngineLoader.stream_wasm = false;
-            EngineLoader.load("canvas", "MonkeyMart");
-        </script>
-    </body>
+                if (Module._archiveLoaded) {
+                    // 
+                }
+                old_preloadAndCallMain();
+            };
+        </script> 
+  <script id="engine-start" type="text/javascript">
+		var currentPercentage = 0
+
+		Progress.updateProgress = function(percentage) {
+			Progress.notifyListeners(percentage);
+			if(currentPercentage>percentage){
+				percentage = currentPercentage
+			}
+			currentPercentage = percentage
+			// var progress_bar_text = document.getElementById('progress-bar-text');
+			// progress_bar_text.innerHTML  = "<b>" +  Math.ceil(percentage) + "%</b>";
+
+			var fg = document.getElementById('progress-bar-fg');
+			fg.style.clip="rect(0px,"  + fg.width * percentage/100 + "px,"  + fg.height+"px," + "0px)"
+
+			if(isNaN(percentage)){
+				var progress_bar_root = document.getElementById('progress-bar-root');
+				progress_bar_root.style.visibility = "hidden";
+			}
+		};
+		Progress.addProgress = function (){
+			var progress_bar_root = document.getElementById('progress-bar-root');
+			progress_bar_root.style.visibility = "visible"
+		}
+		Progress.removeProgress = function () {
+			var progress_bar_root = document.getElementById('progress-bar-root');
+			progress_bar_root.style.visibility = "hidden";
+			// Remove any background/splash image that was set in runApp().
+			// Workaround for Safari bug DEF-3061.
+			Module.canvas.style.background = "";
+		}
+
+		EngineLoader.stream_wasm = "false" === "true";
+		EngineLoader.load("canvas", "MonkeyMart");
+	</script> 
+  <script type="text/javascript">
+		function poki_showBanner(vBanner) {
+			PokiSDK.displayAd(document.getElementById(vBanner), '320x50');
+		}
+
+		function poki_showBigBanner(vBanner) {
+			PokiSDK.displayAd(document.getElementById(vBanner), '728x90');
+		}
+
+		function poki_hideBanner(vBanner) {
+			PokiSDK.destroyAd(document.getElementById(vBanner));
+		}
+	</script>   
+  <script id="poki-sdk-setup" type="text/javascript">
+		PokiSDK.gameLoadingStart();
+		var data = {};
+		var isLoadFinished = false;
+		Progress.addListener(function(percentage){
+			data.percentageDone = percentage / 100;
+			if (!isLoadFinished)
+				PokiSDK.gameLoadingProgress(data);
+			if (percentage == 100 && !isLoadFinished) {
+				PokiSDK.gameLoadingFinished();
+				isLoadFinished = true;
+			}
+		});
+		Module['onRuntimeInitialized'] = function() {
+			PokiSDK.init().then(()=>{
+				Module.runApp("canvas", extra_params);
+			}).catch(()=>{
+				Module.runApp("canvas", extra_params);
+			});
+		};
+	</script>
+  <script type="text/javascript" src="GameAnalytics.js"></script>
+ </body>
 </html>

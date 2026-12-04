@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="g-chatgpt" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#061a14"/>
+      <stop offset="100%" stop-color="#10A37F" stop-opacity="0.35"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="#061a14"/>
+  <rect width="128" height="128" rx="28" fill="url(#g-chatgpt)"/>
+  <rect x="4" y="4" width="120" height="120" rx="24" fill="none" stroke="#10A37F" stroke-opacity="0.6" stroke-width="3"/>
+  <circle cx="64" cy="54" r="34" fill="#10A37F" fill-opacity="0.9"/>
+  <text x="64" y="57" text-anchor="middle" dominant-baseline="central" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-weight="800" font-size="56" fill="#fff">✦</text>
+  <text x="64" y="108" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-weight="700" font-size="13" letter-spacing="1" fill="#e2e8f0" fill-opacity="0.88">AI</text>
+</svg>

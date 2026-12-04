@@ -10,7 +10,7 @@
       <script><![CDATA[
 (() => {
   window.__PZ_ORIGIN__ = "https://petezah-ochre.vercel.app";
-  window.__PZ_CACHE__ = "03-12-2026";
+  window.__PZ_CACHE__ = "04-12-2026";
   try {
     if (localStorage.getItem("pz_xmas_dec2026") !== "true") {
       localStorage.setItem("pz_xmas_dec2026", "true");
@@ -76,10 +76,10 @@ var cdnBase = (function() {
   var b = document.createElement('base');
   b.href = cdnBase;
   document.head.appendChild(b);
-var l=document.createElement('link');l.rel='stylesheet';l.crossOrigin='';l.href=cdnBase + "assets/index-_ZDQSTWS.css?v=03-12-2026";document.head.appendChild(l);
-var s=document.createElement('script');s.type='module';s.crossOrigin='';s.src=cdnBase + "assets/index-QiJpLigg.js?v=03-12-2026";document.body.appendChild(s);
-var m=document.createElement('script');m.src=cdnBase + "m4thx/index.js?v=03-12-2026";document.body.appendChild(m);
-var c=document.createElement('script');c.src=cdnBase + "q9vx/sj.all.js?v=03-12-2026";document.body.appendChild(c);
+var l=document.createElement('link');l.rel='stylesheet';l.crossOrigin='';l.href=cdnBase + "assets/index-_ZDQSTWS.css?v=04-12-2026";document.head.appendChild(l);
+var s=document.createElement('script');s.type='module';s.crossOrigin='';s.src=cdnBase + "assets/index-IQSrD8tt.js?v=04-12-2026";document.body.appendChild(s);
+var m=document.createElement('script');m.src=cdnBase + "m4thx/index.js?v=04-12-2026";document.body.appendChild(m);
+var c=document.createElement('script');c.src=cdnBase + "q9vx/sj.all.js?v=04-12-2026";document.body.appendChild(c);
       ]]></script>
     </body>
   </foreignObject>

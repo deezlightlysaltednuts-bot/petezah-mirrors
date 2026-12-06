@@ -84,21 +84,36 @@
         window.assetsReady = false;
 
         async function mergeSplitFile(fileUrlBase, numParts = 2) {
-            const partUrls = Array.from({ length: numParts }, (_, i) => 
+            const partUrls = Array.from({ length: numParts }, (_, i) =>
                 `${fileUrlBase}.part${i + 1}`
             );
 
             try {
-                const responses = await Promise.all(
-                    partUrls.map(url => fetch(url))
-                );
-
-                if (responses.some(r => !r.ok)) {
-                    return null;
-                }
+                let cache = null;
+                try {
+                    if (typeof caches !== 'undefined') {
+                        cache = await caches.open('pz-subway-v1');
+                    }
+                } catch (e) {}
 
                 const parts = await Promise.all(
-                    responses.map(r => r.arrayBuffer())
+                    partUrls.map(async (url) => {
+                        const absUrl = new URL(url, document.baseURI || location.href).href;
+                        if (cache) {
+                            try {
+                                const cached = await cache.match(absUrl);
+                                if (cached && cached.ok) {
+                                    return await cached.arrayBuffer();
+                                }
+                            } catch (e) {}
+                        }
+                        const res = await fetch(absUrl);
+                        if (!res.ok) throw new Error('Part fetch failed: ' + res.status);
+                        if (cache) {
+                            try { await cache.put(absUrl, res.clone()); } catch (e) {}
+                        }
+                        return await res.arrayBuffer();
+                    })
                 );
 
                 const combinedBlob = new Blob(parts, {
@@ -137,18 +152,32 @@
 
             XMLHttpRequest.prototype.send = function(...args) {
                 const xhr = this;
-                
+
+                const dispatch = () => {
+                    if (xhr._url && window.mergedBlobUrls) {
+                        for (const [filename, blobUrl] of Object.entries(window.mergedBlobUrls)) {
+                            if (String(xhr._url).includes(filename)) {
+                                try {
+                                    originalOpen.call(xhr, xhr._method || 'GET', blobUrl, ...(xhr._args || []));
+                                } catch (e) {}
+                                break;
+                            }
+                        }
+                    }
+                    return originalSend.apply(xhr, args);
+                };
+
                 if (!window.assetsReady) {
-                    const checkReady = setInterval(() => { 
+                    const checkReady = setInterval(() => {
                         if (window.assetsReady) {
                             clearInterval(checkReady);
-                            originalSend.apply(xhr, args);
+                            dispatch();
                         }
-                    }, 50);
+                    }, 30);
                     return;
                 }
-                
-                return originalSend.apply(this, args);
+
+                return dispatch();
             };
             
             window.xhrInterceptorInstalled = true;
@@ -167,12 +196,12 @@
                     'London.wasm.code.unityweb'
                 ];
                  
-                for (const filename of filesToMerge) {
+                await Promise.all(filesToMerge.map(async (filename) => {
                     const blobUrl = await mergeSplitFile(filename, 2);
                     if (blobUrl) {
                         window.mergedBlobUrls[filename] = blobUrl;
-                    } 
-                }
+                    }
+                }));
                 
                 window.assetsPrepared = true;
                 window.assetsReady = true;

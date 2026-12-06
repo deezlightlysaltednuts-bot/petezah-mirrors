@@ -4,48 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>PeteZah VM</title>
+    <script src="./coi-serviceworker.js"></script>
     <link id="favicon" rel="icon" type="image/png" href="/logo.png" />
     <link rel="stylesheet" href="./pete-vm.css" />
-    <script>
-      // PeteZah iPad, CriOS & Browser Dependency Compatibility Engine
-      (function() {
-        var ua = navigator.userAgent || "";
-        var vendor = navigator.vendor || "";
-        var isIPad = (/iPad|Macintosh/i.test(ua) || /Apple/i.test(vendor)) && (navigator.maxTouchPoints > 1 || "ontouchstart" in window || /iPad/i.test(ua));
-        var isIOS = /iPhone|iPod|CriOS/i.test(ua) || isIPad;
-        var hasJspi = typeof WebAssembly !== "undefined" && typeof WebAssembly.Suspending === "function" && typeof WebAssembly.promising === "function";
-        var wantsCloud = isIOS || !hasJspi || location.search.indexOf("cloud=1") !== -1;
-        window.__IS_IPAD_OR_IOS__ = isIOS;
-        window.__PZ_CLOUD_ONLY__ = wantsCloud;
-
-        if (wantsCloud) {
-          console.log("[PeteZah] Missing WASM JSPI or iPadOS/iOS WebKit detected: operating in dependency-free Cloud Browser mode.");
-          window.addEventListener("error", function(e) {
-            if (e && e.message && /WebAssembly|wasm|Suspending|RangeError|out of memory|SharedArrayBuffer/i.test(e.message)) {
-              e.preventDefault();
-              e.stopPropagation();
-              return true;
-            }
-          }, true);
-          window.addEventListener("unhandledrejection", function(e) {
-            if (e && e.reason && /WebAssembly|wasm|Suspending|SharedArrayBuffer/i.test(String(e.reason))) {
-              e.preventDefault();
-              e.stopPropagation();
-            }
-          }, true);
-        } else {
-          // Desktop with JSPI: load COI serviceworker + native Firefox WASM VM
-          var coi = document.createElement("script");
-          coi.src = "./coi-serviceworker.js";
-          document.head.appendChild(coi);
-          var s = document.createElement("script");
-          s.type = "module";
-          s.crossOrigin = "";
-          s.src = "./assets/index-D39giZCc.js";
-          document.head.appendChild(s);
-        }
-      })();
-    </script>
+    <script type="module" crossorigin src="./assets/index-D39giZCc.js"></script>
   </head>
   <body>
   <script>
@@ -152,10 +114,7 @@
               <button id="start-btn" type="button" class="start-btn">
                 Launch Firefox
               </button>
-              <button id="start-cloud-btn" type="button" class="start-btn" style="background:linear-gradient(135deg, #0284c7, #0369a1); border:1px solid #38bdf8; margin-top:8px;">
-                🚀 Launch Cloud Browser (Zero Flags)
-              </button>
-              <p id="jspi-note" class="jspi-note" hidden></p>
+              <div id="jspi-note" class="jspi-note" hidden></div>
               <details class="advanced">
                 <summary>Advanced options</summary>
                 <div class="splash-controls">
@@ -196,395 +155,105 @@
       </main>
     </section>
     <canvas id="screen" width="1024" height="768" tabindex="0"></canvas>
-
-    <!-- PeteZah iPad & Locked-Down Cloud Browser UI -->
-    <div id="ipad-cloud-browser" style="display:none; position:fixed; inset:0; z-index:99999; flex-direction:column; background:#080d1a; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
-      <!-- Navigation Bar -->
-      <header style="height:54px; background:#0e1726; border-bottom:1px solid rgba(255,255,255,0.12); display:flex; align-items:center; padding:0 12px; gap:8px; box-shadow:0 4px 12px rgba(0,0,0,0.3);">
-        <button id="icb-back" style="width:34px; height:34px; border-radius:8px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); color:#fff; font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center;" title="Back">‹</button>
-        <button id="icb-forward" style="width:34px; height:34px; border-radius:8px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); color:#fff; font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center;" title="Forward">›</button>
-        <button id="icb-reload" style="width:34px; height:34px; border-radius:8px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); color:#fff; font-size:15px; cursor:pointer; display:flex; align-items:center; justify-content:center;" title="Reload">↻</button>
-        <button id="icb-home" style="width:34px; height:34px; border-radius:8px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); color:#fff; font-size:15px; cursor:pointer; display:flex; align-items:center; justify-content:center;" title="Home">🏠</button>
-        
-        <form id="icb-form" style="flex:1; position:relative; display:flex; align-items:center; margin:0;" onsubmit="return false;">
-          <span style="position:absolute; left:12px; font-size:13px; opacity:0.6; pointer-events:none;">🛡️</span>
-          <input id="icb-url" type="text" placeholder="Search Google or enter web address (e.g. youtube.com, discord.com)..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
-            style="width:100%; height:38px; background:#1e293b; color:#fff; border:1px solid rgba(255,255,255,0.18); border-radius:20px; padding:0 60px 0 36px; font-size:14px; outline:none; box-sizing:border-box;" />
-          <button id="icb-go" type="submit" style="position:absolute; right:6px; background:#38bdf8; border:none; border-radius:15px; color:#0f172a; font-size:12px; font-weight:700; height:28px; padding:0 12px; cursor:pointer;">Go</button>
-        </form>
-
-        <button id="icb-fullscreen" style="width:34px; height:34px; border-radius:8px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); color:#fff; font-size:14px; cursor:pointer; display:flex; align-items:center; justify-content:center;" title="Toggle Fullscreen">⛶</button>
-        <button id="icb-close" style="padding:0 12px; height:34px; border-radius:8px; background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.3); color:#fca5a5; font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap;">✕ Exit</button>
-      </header>
-
-      <!-- Viewport -->
-      <div style="flex:1; position:relative; width:100%; height:calc(100% - 54px); overflow:hidden;">
-        <iframe id="icb-frame" src="about:blank" style="width:100%; height:100%; border:none; background:#fff;" allow="fullscreen; autoplay; clipboard-read; clipboard-write; encrypted-media"></iframe>
-        
-        <!-- Home / Speed Dial Screen -->
-        <div id="icb-home-screen" style="position:absolute; inset:0; background:#080d1a; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center; overflow-y:auto; z-index:10;">
-          <div style="max-width:540px; width:100%; display:flex; flex-direction:column; align-items:center;">
-            <div style="width:64px; height:64px; border-radius:18px; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.3); display:flex; align-items:center; justify-content:center; margin-bottom:16px;">
-              <span style="font-size:32px;">🌐</span>
-            </div>
-            <h2 style="margin:0 0 8px 0; font-size:24px; font-weight:800; color:#fff; letter-spacing:-0.5px;">PeteZah iPad Cloud Browser</h2>
-            <p style="margin:0 0 24px 0; font-size:13px; color:#94a3b8; line-height:1.5;">100% unblocked, zero-install web browser. Works on all school iPads, iPhones, and locked-down browsers with zero WebAssembly crashes.</p>
-            
-            <!-- Quick Dial Grid -->
-            <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; width:100%; margin-bottom:24px;">
-              <button class="icb-quick" data-url="https://www.google.com" style="display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 8px; border-radius:12px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:#fff; cursor:pointer;">
-                <span style="font-size:20px;">🔍</span>
-                <span style="font-size:11px; font-weight:600;">Google</span>
-              </button>
-              <button class="icb-quick" data-url="https://www.youtube.com" style="display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 8px; border-radius:12px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:#fff; cursor:pointer;">
-                <span style="font-size:20px;">▶️</span>
-                <span style="font-size:11px; font-weight:600;">YouTube</span>
-              </button>
-              <button class="icb-quick" data-url="https://discord.com/app" style="display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 8px; border-radius:12px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:#fff; cursor:pointer;">
-                <span style="font-size:20px;">💬</span>
-                <span style="font-size:11px; font-weight:600;">Discord</span>
-              </button>
-              <button class="icb-quick" data-url="https://www.reddit.com" style="display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 8px; border-radius:12px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:#fff; cursor:pointer;">
-                <span style="font-size:20px;">🤖</span>
-                <span style="font-size:11px; font-weight:600;">Reddit</span>
-              </button>
-              <button class="icb-quick" data-url="https://www.wikipedia.org" style="display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 8px; border-radius:12px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:#fff; cursor:pointer;">
-                <span style="font-size:20px;">📚</span>
-                <span style="font-size:11px; font-weight:600;">Wikipedia</span>
-              </button>
-              <button class="icb-quick" data-url="https://github.com" style="display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 8px; border-radius:12px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:#fff; cursor:pointer;">
-                <span style="font-size:20px;">🐙</span>
-                <span style="font-size:11px; font-weight:600;">GitHub</span>
-              </button>
-              <button class="icb-quick" data-url="https://poki.com" style="display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 8px; border-radius:12px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:#fff; cursor:pointer;">
-                <span style="font-size:20px;">🎮</span>
-                <span style="font-size:11px; font-weight:600;">Poki</span>
-              </button>
-              <button class="icb-quick" data-url="https://www.crazygames.com" style="display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 8px; border-radius:12px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:#fff; cursor:pointer;">
-                <span style="font-size:20px;">🕹️</span>
-                <span style="font-size:11px; font-weight:600;">CrazyGames</span>
-              </button>
-            </div>
-
-            <div style="padding:10px 16px; border-radius:10px; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.2); font-size:12px; color:#38bdf8; display:flex; align-items:center; gap:8px;">
-              <span>⚡</span>
-              <span>Encrypted Scramjet WebSocket Proxy Active</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <script>
-      // Proxy URL Encoder: uses Scramjet SW if active, otherwise Server-Side WebProxy (works on all school iPads)
-      function encodeProxyUrl(url) {
-        var isCdn = /jsdelivr|statically|github\.io|githack/i.test(location.hostname);
-        var base = isCdn ? "https://petezah-ochre.vercel.app" : "";
-        var hasSw = false;
-        try {
-          hasSw = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
-        } catch (e) {}
-        if (!hasSw || window.__IS_IPAD_OR_IOS__ || window.__PZ_CLOUD_ONLY__) {
-          return base + "/api/webproxy?url=" + encodeURIComponent(url);
-        }
-        var k = "hypestudy_px_k1";
-        var x = "";
-        for (var i = 0; i < url.length; i++) {
-          x += String.fromCharCode(url.charCodeAt(i) ^ k.charCodeAt(i % k.length));
-        }
-        var A = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
-        var o = "";
-        for (var j = 0; j < x.length; j++) {
-          var c = x.charCodeAt(j);
-          o += A[(c >> 12) & 63] + A[(c >> 6) & 63] + A[c & 63];
-        }
-        return base + "/afsd123k2/" + o;
-      }
-
-      window.addEventListener("message", function(ev) {
-        if (ev && ev.data && ev.data.type === "pz-proxy-nav" && typeof ev.data.url === "string") {
-          var inp = document.getElementById("icb-url");
-          if (inp && document.activeElement !== inp) inp.value = ev.data.url;
-        }
-      });
-
-      function launchIpadBrowser(initialUrl) {
-        var b = document.getElementById("ipad-cloud-browser");
-        var splash = document.getElementById("splash");
-        if (splash) splash.style.display = "none";
-        if (b) {
-          b.style.display = "flex";
-          if (initialUrl) {
-            loadIpadUrl(initialUrl);
-          }
-        }
-      }
-
-      function loadIpadUrl(raw) {
-        if (!raw) return;
-        var url = raw.trim();
-        if (!url) return;
-        if (!/^https?:\/\//i.test(url)) {
-          if (url.indexOf(".") !== -1 && url.indexOf(" ") === -1) {
-            url = "https://" + url;
-          } else {
-            url = "https://www.google.com/search?q=" + encodeURIComponent(url);
-          }
-        }
-        var input = document.getElementById("icb-url");
-        if (input) input.value = url;
-        var homeScreen = document.getElementById("icb-home-screen");
-        if (homeScreen) homeScreen.style.display = "none";
-        var frame = document.getElementById("icb-frame");
-        if (frame) {
-          frame.src = encodeProxyUrl(url);
-        }
-      }
-
-      document.addEventListener("DOMContentLoaded", function() {
-        var form = document.getElementById("icb-form");
-        var input = document.getElementById("icb-url");
-        var homeScreen = document.getElementById("icb-home-screen");
-        var frame = document.getElementById("icb-frame");
-
-        if (form && input) {
-          form.addEventListener("submit", function(e) {
-            e.preventDefault();
-            loadIpadUrl(input.value);
-          });
-        }
-
-        var backBtn = document.getElementById("icb-back");
-        if (backBtn) {
-          backBtn.addEventListener("click", function() {
-            try { frame.contentWindow.history.back(); } catch(e) {}
-          });
-        }
-
-        var fwdBtn = document.getElementById("icb-forward");
-        if (fwdBtn) {
-          fwdBtn.addEventListener("click", function() {
-            try { frame.contentWindow.history.forward(); } catch(e) {}
-          });
-        }
-
-        var reloadBtn = document.getElementById("icb-reload");
-        if (reloadBtn) {
-          reloadBtn.addEventListener("click", function() {
-            try { frame.contentWindow.location.reload(); } catch(e) { frame.src = frame.src; }
-          });
-        }
-
-        var homeBtn = document.getElementById("icb-home");
-        if (homeBtn) {
-          homeBtn.addEventListener("click", function() {
-            if (homeScreen) homeScreen.style.display = "flex";
-            if (input) input.value = "";
-            if (frame) frame.src = "about:blank";
-          });
-        }
-
-        var fsBtn = document.getElementById("icb-fullscreen");
-        if (fsBtn) {
-          fsBtn.addEventListener("click", function() {
-            try {
-              var docEl = document.documentElement;
-              var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
-              if (!fsEl) {
-                if (docEl.requestFullscreen) docEl.requestFullscreen().catch(function() {});
-                else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen();
-              } else {
-                if (document.exitFullscreen) document.exitFullscreen().catch(function() {});
-                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-              }
-            } catch(e) {}
-          });
-        }
-
-        // On iOS / iPad / missing JSPI or ?cloud=1, never hang on desktop WASM loading screen
-        var wantsCloud = window.__PZ_CLOUD_ONLY__ || window.__IS_IPAD_OR_IOS__ || location.search.indexOf("cloud=1") !== -1;
-        if (wantsCloud) {
-          var shell = document.getElementById("splash-shell");
-          var card = document.getElementById("stage-card");
-          var warn = document.getElementById("pz-coi-warn");
-          var startBtn = document.getElementById("start-btn");
-          if (shell) shell.setAttribute("data-phase", "ready");
-          if (card) card.setAttribute("data-phase", "ready");
-          if (warn) warn.style.display = "none";
-          if (startBtn) {
-            startBtn.disabled = false;
-            startBtn.textContent = "Launch Cloud Browser (Zero Dependencies)";
-            startBtn.addEventListener("click", function(e) {
-              e.preventDefault();
-              e.stopPropagation();
-              launchIpadBrowser();
-            });
-          }
-          launchIpadBrowser();
-        }
-
-        var closeBtn = document.getElementById("icb-close");
-        if (closeBtn) {
-          closeBtn.addEventListener("click", function() {
-            var b = document.getElementById("ipad-cloud-browser");
-            var splash = document.getElementById("splash");
-            if (b) b.style.display = "none";
-            if (splash) splash.style.display = "";
-          });
-        }
-
-        var quickBtns = document.querySelectorAll(".icb-quick");
-        quickBtns.forEach(function(btn) {
-          btn.addEventListener("click", function() {
-            var target = btn.getAttribute("data-url");
-            if (target) loadIpadUrl(target);
-          });
-        });
-
-        var cloudBtn = document.getElementById("start-cloud-btn");
-        if (cloudBtn) {
-          cloudBtn.addEventListener("click", function() {
-            launchIpadBrowser();
-          });
-        }
-      });
-
       (function() {
-        const isNativeJSPI = (function() {
-          try {
-            return typeof WebAssembly !== "undefined" &&
-              typeof WebAssembly.Suspending === "function" &&
-              !WebAssembly.Suspending.__polyfilled &&
-              typeof WebAssembly.promising === "function";
-          } catch(e) { return false; }
-        })();
+        const hasJSPI = typeof WebAssembly !== "undefined" &&
+          typeof WebAssembly.Suspending === "function" &&
+          typeof WebAssembly.promising === "function";
 
         const jspiEl = document.getElementById("jspi-note");
         if (!jspiEl) return;
 
         function renderJspiHelper() {
-          if (isNativeJSPI) {
+          if (hasJSPI) {
             jspiEl.hidden = true;
             return;
           }
 
-          const ua = navigator.userAgent;
-          const isIPad = /iPad|Macintosh/i.test(ua) && (navigator.maxTouchPoints > 1 || /iPad/i.test(ua));
-          const isIOS = /iPhone|iPod/.test(ua) || isIPad;
-
-          if (isIPad || isIOS) {
-            jspiEl.innerHTML = `
-              <div class="jspi-header">
-                <span class="jspi-badge">📱 iPadOS WebAssembly Mode Active</span>
-                <strong>PeteZah VM on iPad</strong>
-              </div>
-              <p class="jspi-desc">PeteZah has enabled WebAssembly compatibility mode for iPadOS WebKit. You can tap <strong>Launch Firefox</strong> below.</p>
-              <div class="jspi-alt-box" style="margin-top:12px;">
-                <span class="jspi-alt-icon">🚀</span>
-                <div class="jspi-alt-content">
-                  <strong>Prefer instant 100% unblocked browsing?</strong>
-                  <p>Skip all WebAssembly memory limits and loading times with PeteZah Cloud Proxy — instant and zero setup on iPad!</p>
-                  <a href="/" class="jspi-alt-link">Open PeteZah Cloud Proxy →</a>
-                </div>
-              </div>
-              <p class="jspi-desc" style="margin-top:12px;font-size:12px;color:#94a3b8;">
-                Optional (iPadOS 17.4+): To enable native experimental JSPI, open iPad <strong>Settings</strong> &gt; <strong>Safari</strong> &gt; <strong>Advanced</strong> &gt; <strong>Feature Flags</strong> &gt; Enable <strong>WebAssembly JSPI</strong>.
-              </p>
-            `;
-            jspiEl.hidden = false;
-            const startBtn = document.getElementById("start-btn");
-            if (startBtn) startBtn.disabled = false;
-            return;
-          }
-
+          const ua = navigator.userAgent || "";
+          const isIOS =
+            /iPad|iPhone|iPod/i.test(ua) ||
+            (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
           const isFirefox = /Firefox/i.test(ua);
           const isEdge = /Edg\//i.test(ua);
           const isBrave = (navigator.brave && typeof navigator.brave.isBrave === "function") || /Brave/i.test(ua);
-          const isChrome = /Chrome|Chromium|CriOS/i.test(ua) && !isEdge && !isBrave;
+          const isSafari = /Safari/i.test(ua) && !/Chrome|Chromium|CriOS|FxiOS|Edg|OPR|Brave/i.test(ua);
 
           let flagUrl = "chrome://flags/#webassembly-jspi";
           let instructionHtml = "";
 
-          if (isFirefox) {
+          if (isIOS) {
             instructionHtml = `
               <div class="jspi-header">
-                <span class="jspi-badge">⚙️ 1-Minute Firefox Setup</span>
+                <span class="jspi-badge">iPad / iOS Setup</span>
+                <strong>Enable WebAssembly JSPI on iPad</strong>
+              </div>
+              <p class="jspi-desc">Firefox VM needs <strong>WebAssembly JSPI</strong> (available in iPadOS 18.2+):</p>
+              <ol class="jspi-steps">
+                <li>Open iPad <strong>Settings</strong> → <strong>Apps</strong> → <strong>Safari</strong>.</li>
+                <li>Tap <strong>Advanced</strong> → <strong>Feature Flags</strong>.</li>
+                <li>Turn ON <code>WebAssembly JSPI</code> (or <code>JavaScript Promise Integration</code>).</li>
+                <li>Force-close Safari, reopen this page, and tap <strong>Launch Firefox</strong>.</li>
+              </ol>
+              <p class="jspi-subnote">On a school-managed iPad with locked Settings or iPadOS below 18.2? Use the Cloud Web Proxy below — no iPad flags needed.</p>
+            `;
+          } else if (isSafari) {
+            instructionHtml = `
+              <div class="jspi-header">
+                <span class="jspi-badge">Safari Setup</span>
+                <strong>Enable WebAssembly JSPI in Safari</strong>
+              </div>
+              <p class="jspi-desc">Turn on WebAssembly JSPI in Safari 18.2+ to run Firefox VM:</p>
+              <ol class="jspi-steps">
+                <li>Open <strong>Safari</strong> → <strong>Settings</strong> → <strong>Advanced</strong> and enable <strong>Show features for web developers</strong>.</li>
+                <li>Open the new <strong>Feature Flags</strong> tab.</li>
+                <li>Enable <code>WebAssembly JSPI</code>, then restart Safari and click <strong>Launch Firefox</strong>.</li>
+              </ol>
+            `;
+          } else if (isFirefox) {
+            instructionHtml = `
+              <div class="jspi-header">
+                <span class="jspi-badge">Firefox Setup</span>
                 <strong>Enable WebAssembly JSPI in Firefox</strong>
               </div>
-              <p class="jspi-desc">Firefox needs WebAssembly JSPI enabled to run the desktop WASM sandbox:</p>
+              <p class="jspi-desc">Firefox needs one <code>about:config</code> flag enabled before booting:</p>
               <ol class="jspi-steps">
-                <li>Open a new tab and go to <code>about:config</code></li>
-                <li>Click <em>"Accept the Risk and Continue"</em></li>
-                <li>Search for <code>javascript.options.wasm_js_promise_integration</code></li>
-                <li>Double-click the toggle icon to set it to <strong style="color:#5ee1a0">true</strong></li>
-                <li>Reload this page and click <strong>Launch Firefox</strong>!</li>
+                <li>Open <code>about:config</code> in a new tab and click <em>Accept the Risk and Continue</em>.</li>
+                <li>Search for <code>javascript.options.wasm_js_promise_integration</code>.</li>
+                <li>Toggle it to <strong>true</strong>, reload this tab, and click <strong>Launch Firefox</strong>.</li>
               </ol>
             `;
-          } else if (isEdge) {
-            flagUrl = "edge://flags/#webassembly-jspi";
+          } else if (isEdge || isBrave || !isFirefox) {
+            const browserName = isEdge ? "Edge" : isBrave ? "Brave" : "Chrome";
+            flagUrl = isEdge
+              ? "edge://flags/#webassembly-jspi"
+              : isBrave
+              ? "brave://flags/#webassembly-jspi"
+              : "chrome://flags/#webassembly-jspi";
             instructionHtml = `
               <div class="jspi-header">
-                <span class="jspi-badge">⚡ 1-Click Edge Flag</span>
-                <strong>Enable WebAssembly JSPI in Edge</strong>
+                <span class="jspi-badge">${browserName} Flag Required</span>
+                <strong>Enable WebAssembly JSPI in ${browserName}</strong>
               </div>
-              <p class="jspi-desc">PeteZah VM uses high-performance WASM threading which requires the JSPI flag in Chromium:</p>
+              <p class="jspi-desc">Your browser needs the JSPI flag enabled to run Firefox threads inside WebAssembly:</p>
               <div class="jspi-copy-row">
                 <code>${flagUrl}</code>
                 <button type="button" class="jspi-btn-copy" onclick="navigator.clipboard.writeText('${flagUrl}').then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',2000)})">Copy</button>
               </div>
               <ol class="jspi-steps">
-                <li>Paste the URL above into your address bar in a new tab.</li>
-                <li>Set <strong>WebAssembly JavaScript Promise Integration (JSPI)</strong> to <strong style="color:#5ee1a0">Enabled</strong>.</li>
-                <li>Click the blue <strong style="color:#60a5fa">Relaunch</strong> button at the bottom of the screen.</li>
-                <li>Return here and click <strong>Launch Firefox</strong>!</li>
-              </ol>
-            `;
-          } else if (isBrave) {
-            flagUrl = "brave://flags/#webassembly-jspi";
-            instructionHtml = `
-              <div class="jspi-header">
-                <span class="jspi-badge">⚡ 1-Click Brave Flag</span>
-                <strong>Enable WebAssembly JSPI in Brave</strong>
-              </div>
-              <p class="jspi-desc">Enable JSPI in Brave to boot the full desktop Firefox WASM VM:</p>
-              <div class="jspi-copy-row">
-                <code>${flagUrl}</code>
-                <button type="button" class="jspi-btn-copy" onclick="navigator.clipboard.writeText('${flagUrl}').then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',2000)})">Copy</button>
-              </div>
-              <ol class="jspi-steps">
-                <li>Paste the link into a new tab.</li>
-                <li>Change the dropdown to <strong style="color:#5ee1a0">Enabled</strong>.</li>
-                <li>Click <strong style="color:#60a5fa">Relaunch</strong> at the bottom.</li>
-                <li>Refresh this tab to start PeteZah VM!</li>
-              </ol>
-            `;
-          } else {
-            instructionHtml = `
-              <div class="jspi-header">
-                <span class="jspi-badge">⚡ Quick Chrome Setup</span>
-                <strong>Enable WebAssembly JSPI in Chrome</strong>
-              </div>
-              <p class="jspi-desc">PeteZah VM requires Chromium's WebAssembly JSPI flag to manage Firefox's native thread stacks:</p>
-              <div class="jspi-copy-row">
-                <code>${flagUrl}</code>
-                <button type="button" class="jspi-btn-copy" onclick="navigator.clipboard.writeText('${flagUrl}').then(()=>{this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',2000)})">Copy</button>
-              </div>
-              <ol class="jspi-steps">
-                <li>Paste <code>${flagUrl}</code> into a new Chrome tab.</li>
-                <li>Change the dropdown from <em>Default</em> to <strong style="color:#5ee1a0">Enabled</strong>.</li>
-                <li>Click the blue <strong style="color:#60a5fa">Relaunch</strong> button at the bottom right.</li>
-                <li>Return here and click <strong>Launch Firefox</strong>!</li>
+                <li>Paste the URL above into a new ${browserName} tab.</li>
+                <li>Change <strong>WebAssembly JavaScript Promise Integration</strong> to <strong>Enabled</strong>.</li>
+                <li>Click <strong>Relaunch</strong>, then return and click <strong>Launch Firefox</strong>.</li>
               </ol>
             `;
           }
 
           instructionHtml += `
             <div class="jspi-alt-box">
-              <span class="jspi-alt-icon">🛡️</span>
               <div class="jspi-alt-content">
-                <strong>On a School Chromebook or Managed PC?</strong>
-                <p>If browser flags are blocked by your administrator, you can browse 100% unblocked right now with PeteZah's Cloud Web Proxy — zero flags required!</p>
-                <a href="/" class="jspi-alt-link">Open PeteZah Cloud Proxy →</a>
+                <strong>School Device or Flags Blocked?</strong>
+                <p>Browse right away in your browser with PeteZah Cloud Proxy — zero flags or iPad Settings needed.</p>
+                <a href="/?open=proxy" class="jspi-alt-link">Use PeteZah Cloud Proxy →</a>
               </div>
             </div>
           `;
@@ -596,7 +265,7 @@
         renderJspiHelper();
 
         const observer = new MutationObserver(() => {
-          if (!isNativeJSPI && (!jspiEl.querySelector('.jspi-header') || jspiEl.hidden)) {
+          if (!hasJSPI && (!jspiEl.querySelector('.jspi-header') || jspiEl.hidden)) {
             renderJspiHelper();
           }
         });

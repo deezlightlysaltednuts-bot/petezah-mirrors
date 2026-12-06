@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PeteFilms • Cardputer Zero Edition</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0e1628;
+      --elevated: #15213b;
+      --border: rgba(148, 197, 255, 0.18);
+      --accent: #38bdf8;
+      --accent-strong: #0ea5e9;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --u: #16a34a;
+      --pg: #eab308;
+      --12a: #f97316;
+      --12: #ea580c;
+      --15: #ec4899;
+      --18: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      font-size: 13px;
+    }
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      background: #0a1020;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      font-size: 13px;
+      color: var(--accent);
+    }
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .screen {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .screen.active { display: flex; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 8px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+    .ratings-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--elevated);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip.selected {
+      background: var(--accent-strong);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--elevated);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn.primary {
+      background: var(--accent-strong);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn:focus-visible, .chip:focus-visible, .film-row:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .results-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .film-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      color: var(--text);
+    }
+    .film-row.active, .film-row:hover {
+      background: var(--elevated);
+      border-color: var(--accent);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 30px;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #fff;
+      background: #334155;
+      flex-shrink: 0;
+    }
+    .badge.U { background: var(--u); }
+    .badge.PG { background: var(--pg); color: #090d16; }
+    .badge.\31 2A { background: var(--12a); }
+    .badge.\31 2 { background: var(--12); }
+    .badge.\31 5 { background: var(--15); }
+    .badge.\31 8 { background: var(--18); }
+
+    .film-title {
+      flex: 1;
+      font-weight: 700;
+      font-size: 13px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .film-meta {
+      font-size: 11px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .detail-layout {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .poster {
+      width: 72px;
+      height: 106px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .detail-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .detail-title {
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .detail-sub {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .why-box {
+      font-size: 11px;
+      line-height: 1.4;
+      color: #7dd3fc;
+      background: rgba(14, 165, 233, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 6px;
+      padding: 5px 8px;
+    }
+    .overview {
+      font-size: 12px;
+      line-height: 1.45;
+      color: #cbd5e1;
+      max-height: 110px;
+      overflow-y: auto;
+      background: rgba(7, 11, 20, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+    }
+    .detail-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .player-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: #000;
+      display: none;
+      flex-direction: column;
+    }
+    .player-overlay.active { display: flex; }
+    .player-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px;
+      background: rgba(7, 11, 20, 0.92);
+      border-bottom: 1px solid var(--border);
+      gap: 6px;
+      font-size: 11px;
+    }
+    .player-frame {
+      flex: 1;
+      width: 100%;
+      border: 0;
+      background: #000;
+    }
+    .native-box {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    code {
+      background: var(--bg);
+      padding: 2px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-size: 11px;
+    }
+    @media (max-width: 380px) {
+      .screen { padding: 6px; gap: 6px; }
+      .card { padding: 7px; gap: 6px; }
+      .topbar { padding: 4px 6px; }
+      .poster { width: 58px; height: 86px; }
+      .overview { max-height: 70px; font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">▶ PETEFILMS <span style="font-size:10px;color:#94a3b8;font-weight:600;">CARDPUTER</span></div>
+      <div class="hint" id="topHint">Name + UK Rating + Why Rated + Enter</div>
+    </header>
+
+    <!-- SCREEN 1: HOME / SEARCH -->
+    <section class="screen active" id="screenHome">
+      <div class="card">
+        <div class="label">1. Film Name (optional)</div>
+        <input type="text" id="searchInput" placeholder="e.g. Batman, Spider-Man, Shrek..." autocomplete="off" />
+
+        <div class="label">2. UK BBFC Age Rating</div>
+        <div class="ratings-row" id="ratingsRow"></div>
+
+        <div class="label">3. Why It's Rated That (Content Reason)</div>
+        <div class="ratings-row" id="reasonsRow"></div>
+
+        <button type="button" class="btn primary" id="searchBtn">Enter • Search Films</button>
+      </div>
+
+      <div class="card native-box">
+        <span>Native Cardputer Zero app via <code>/cardputer/install.sh</code> (320×170, 3.5mm HP audio)</span>
+        <a href="/" style="color:var(--accent);text-decoration:none;font-weight:700;">PeteZah Home →</a>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: RESULTS -->
+    <section class="screen" id="screenResults">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <button type="button" class="btn" id="resultsBackBtn" style="padding:4px 8px;font-size:11px;">Esc • Home</button>
+        <div class="hint" id="resultsStatus">Loading films...</div>
+      </div>
+      <div class="results-list" id="resultsList"></div>
+    </section>
+
+    <!-- SCREEN 3: DETAILS -->
+    <section class="screen" id="screenDetails">
+      <div class="detail-actions" style="justify-content:space-between;">
+        <button type="button" class="btn" id="detailsBackBtn" style="padding:4px 8px;font-size:11px;">Esc • Back</button>
+        <button type="button" class="btn" id="serverBtn" style="padding:4px 8px;font-size:11px;">Server: VidLink</button>
+      </div>
+      <div class="card">
+        <div class="detail-layout">
+          <img id="detailPoster" class="poster" alt="" />
+          <div class="detail-info">
+            <div class="detail-title" id="detailTitle">Film Title</div>
+            <div class="detail-sub" id="detailSub"></div>
+            <div class="why-box" id="detailWhy">Analyzing UK rating reason...</div>
+            <div class="overview" id="detailOverview">Loading description...</div>
+          </div>
+        </div>
+        <button type="button" class="btn primary" id="watchBtn">▶ Watch Fullscreen</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- SCREEN 4: FULLSCREEN PLAYER -->
+  <div class="player-overlay" id="playerOverlay">
+    <div class="player-bar">
+      <button type="button" class="btn" id="playerCloseBtn" style="padding:3px 7px;font-size:11px;">Esc • Close to Home</button>
+      <div id="playerTitle" style="flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Playing</div>
+      <button type="button" class="btn" id="playerServerBtn" style="padding:3px 7px;font-size:11px;">S • Switch Server</button>
+    </div>
+    <iframe
+      id="playerFrame"
+      class="player-frame"
+      allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+      allowfullscreen
+      referrerpolicy="no-referrer"
+    ></iframe>
+  </div>
+
+  <script>
+    (function () {
+      const TMDB_KEY = "9c4a0f590eb9b5d3af6b1fc6966cdccc";
+      const TMDB_BASE = "https://api.themoviedb.org/3";
+      const RATINGS = ["ALL", "U", "PG", "12A", "12", "15", "18"];
+      const REASONS = [
+        { id: "ALL", label: "Any Reason" },
+        { id: "violence", label: "Violence & Combat", genres: "28|10752" },
+        { id: "language", label: "Strong Language", genres: "80|35|28" },
+        { id: "horror", label: "Horror & Threat", genres: "27|53" },
+        { id: "substance", label: "Crime & Substances", genres: "80" },
+        { id: "mature_themes", label: "Mature Themes", genres: "18" },
+        { id: "sexual", label: "Sex References / Nudity", genres: "10749|18" },
+        { id: "scifi_peril", label: "Sci-Fi & Peril", genres: "878|12" },
+        { id: "family", label: "Family Friendly", genres: "10751|16" },
+      ];
+      const PROVIDERS = [
+        { id: "vidlink", label: "VidLink", url: (id) => `https://vidlink.pro/movie/${id}` },
+        { id: "vidprime", label: "VidPrime", url: (id) => `https://vidprime.top/embed/movie/${id}` },
+        { id: "vidnest", label: "VidNest", url: (id) => `https://vidnest.fun/movie/${id}` },
+        { id: "vidsrc_pm", label: "VidSrc PM", url: (id) => `https://vidsrc.pm/embed/movie/${id}` },
+        { id: "vidsrc_su", label: "VidSrc SU", url: (id) => `https://vidsrc.su/embed/movie/${id}` },
+      ];
+      const US_TO_UK = { G: "U", "TV-G": "U", PG: "PG", "TV-PG": "PG", "PG-13": "12A", "TV-14": "12", R: "15", "NC-17": "18", "TV-MA": "18" };
+
+      const state = {
+        screen: "home",
+        ratingIndex: 0,
+        reasonIndex: 0,
+        results: [],
+        selectedIndex: 0,
+        selectedFilm: null,
+        providerIndex: 0,
+        infoCache: new Map(),
+      };
+
+      const el = {
+        home: document.getElementById("screenHome"),
+        results: document.getElementById("screenResults"),
+        details: document.getElementById("screenDetails"),
+        player: document.getElementById("playerOverlay"),
+        searchInput: document.getElementById("searchInput"),
+        ratingsRow: document.getElementById("ratingsRow"),
+        reasonsRow: document.getElementById("reasonsRow"),
+        searchBtn: document.getElementById("searchBtn"),
+        resultsList: document.getElementById("resultsList"),
+        resultsStatus: document.getElementById("resultsStatus"),
+        resultsBackBtn: document.getElementById("resultsBackBtn"),
+        detailsBackBtn: document.getElementById("detailsBackBtn"),
+        serverBtn: document.getElementById("serverBtn"),
+        detailPoster: document.getElementById("detailPoster"),
+        detailTitle: document.getElementById("detailTitle"),
+        detailSub: document.getElementById("detailSub"),
+        detailWhy: document.getElementById("detailWhy"),
+        detailOverview: document.getElementById("detailOverview"),
+        watchBtn: document.getElementById("watchBtn"),
+        playerFrame: document.getElementById("playerFrame"),
+        playerTitle: document.getElementById("playerTitle"),
+        playerCloseBtn: document.getElementById("playerCloseBtn"),
+        playerServerBtn: document.getElementById("playerServerBtn"),
+        topHint: document.getElementById("topHint"),
+      };
+
+      function showScreen(name) {
+        state.screen = name;
+        el.home.classList.toggle("active", name === "home");
+        el.results.classList.toggle("active", name === "results");
+        el.details.classList.toggle("active", name === "details");
+        el.player.classList.toggle("active", name === "player");
+        if (name === "home") {
+          el.topHint.textContent = "Name + UK Rating + Why Rated + Enter";
+          el.playerFrame.src = "about:blank";
+          setTimeout(() => el.searchInput.focus(), 20);
+        } else if (name === "results") {
+          el.topHint.textContent = "Up/Down: select • Enter: open • Esc: home";
+        } else if (name === "details") {
+          el.topHint.textContent = "Enter: Watch • S: Server • Esc: back";
+        } else if (name === "player") {
+          el.topHint.textContent = "Esc: close to Home";
+        }
+      }
+
+      function renderRatings() {
+        el.ratingsRow.innerHTML = "";
+        RATINGS.forEach((r, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip" + (idx === state.ratingIndex ? " selected" : "");
+          btn.textContent = r;
+          btn.addEventListener("click", () => {
+            state.ratingIndex = idx;
+            renderRatings();
+          });
+          el.ratingsRow.appendChild(btn);
+        });
+      }
+
+      function renderReasons() {
+        el.reasonsRow.innerHTML = "";
+        REASONS.forEach((r, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip" + (idx === state.reasonIndex ? " selected" : "");
+          btn.textContent = r.label;
+          btn.addEventListener("click", () => {
+            state.reasonIndex = idx;
+            renderReasons();
+          });
+          el.reasonsRow.appendChild(btn);
+        });
+      }
+
+      function normalizeUkCert(raw) {
+        const c = String(raw || "").trim().toUpperCase();
+        if (["U", "PG", "12A", "12", "15", "18"].includes(c)) return c;
+        if (c === "R18") return "18";
+        return "";
+      }
+
+      function classifyReasons(cert, descriptors, kwText, genres) {
+        const g = new Set(genres || []);
+        const sig = {
+          gore: /\b(gore|splatter|torture|bloodbath|dismemberment|slasher|serial killer)\b/i.test(kwText),
+          violence: /\b(violence|violent|murder|homicide|assassination|massacre)\b/i.test(kwText),
+          combat: /\b(war|battle|combat|terrorism|martial arts|gunfight|shootout|revenge)\b/i.test(kwText) || g.has("Action") || g.has("War"),
+          crime: /\b(crime|cartel|mafia|gangster|heist|organized crime|kidnapping)\b/i.test(kwText) || g.has("Crime"),
+          substances: /\b(drug|cocaine|meth|heroin|narcotics|overdose|addiction|alcoholism|smoking|cannabis)\b/i.test(kwText),
+          sexual: /\b(nudity|erotic|sexuality|sexual|prostitution|infidelity|stripper|affair|seduction|lust|brothel|strip club|escort|one night stand|hookup|sex comedy|sensual|passion|adult comedy)\b/i.test(kwText),
+          language: /\b(profanity|vulgar|swearing|foul language|coarse language|strong language|bad language|explicit|raunchy|stand-up|satire|dark comedy|stoner|gangster|mob|hitman)\b/i.test(kwText),
+          mature_themes: /\b(suicide|self harm|depression|trauma|abuse|ptsd|grief|antisemitism|prejudice)\b/i.test(kwText) || g.has("Drama"),
+          horror: /\b(horror|haunting|demon|possession|occult|zombie|monster|supernatural|jump scare)\b/i.test(kwText) || g.has("Horror") || g.has("Thriller"),
+          scifi_peril: /\b(dystopia|apocalypse|post-apocalyptic|invasion|survival|alien|spaceship|space opera|disaster|atomic bomb)\b/i.test(kwText) || g.has("Science Fiction") || g.has("Adventure"),
+          family: /\b(family|friendship|coming of age|childhood|computer animation)\b/i.test(kwText) || g.has("Family") || g.has("Animation"),
+        };
+        const reasons = [];
+        const ids = new Set();
+        const addR = (t) => { if (t && !reasons.includes(t)) reasons.push(t); };
+        (descriptors || []).forEach((d) => {
+          addR(d);
+          if (/violen|combat|fight|weapon|gore|blood/i.test(d)) ids.add("violence");
+          if (/language|swearing|profan/i.test(d)) ids.add("language");
+          if (/horror|threat|scary|suspense|disturbing/i.test(d)) ids.add("horror");
+          if (/drug|alcohol|smoking|substance|crime/i.test(d)) ids.add("substance");
+          if (/sex|nudity|erotic/i.test(d)) ids.add("sexual");
+          if (/theme|discrimination|self harm|suicide/i.test(d)) ids.add("mature_themes");
+          if (/peril|danger/i.test(d)) ids.add("scifi_peril");
+        });
+        if (cert === "U") {
+          ids.add("family");
+          if (sig.scifi_peril) { addR("Very mild fantasy peril framed for children"); ids.add("scifi_peril"); }
+          if (sig.family || g.has("Comedy") || g.has("Family")) addR("Lighthearted, family-suitable storytelling");
+        } else if (cert === "PG") {
+          ids.add("family");
+          if (sig.scifi_peril || sig.combat) { addR("Mild threat, fantasy peril, or mild action"); ids.add("scifi_peril"); }
+          if (sig.horror) addR("Mild scary moments with parental guidance");
+          if (sig.family || g.has("Comedy")) addR("Mild thematic elements and family humor");
+        } else if (cert === "12A" || cert === "12") {
+          if (sig.combat || sig.violence) { addR("Moderate action violence, combat, or threat"); ids.add("violence"); }
+          if (sig.scifi_peril) { addR("Sustained sci-fi or adventure peril"); ids.add("scifi_peril"); }
+          if (sig.crime) { addR("Moderate crime or thriller tension"); ids.add("substance"); }
+          if (sig.horror) { addR("Moderate threat, suspense, and tense moments"); ids.add("horror"); }
+          if (sig.substances) { addR("Infrequent references to drugs or alcohol"); ids.add("substance"); }
+          if (sig.language) { addR("Moderate bad language or infrequent strong language"); ids.add("language"); }
+          if (sig.mature_themes) { addR("Mature emotional or dramatic themes"); ids.add("mature_themes"); }
+        } else if (cert === "15") {
+          if (sig.violence || sig.combat || sig.gore) { addR("Strong violence, combat, or bloody detail"); ids.add("violence"); }
+          if (sig.horror) { addR("Strong threat, suspense, or frightening horror scenes"); ids.add("horror"); }
+          if (sig.substances || sig.crime) { addR(sig.substances ? "Strong drug, alcohol, or substance misuse" : "Gritty criminal themes and intense conflict"); ids.add("substance"); }
+          if (sig.language || g.has("Comedy") || g.has("Crime") || g.has("Action") || g.has("Thriller") || g.has("War")) { addR("Frequent strong language"); ids.add("language"); }
+          if (sig.sexual || g.has("Romance")) { addR("Strong sex references or nudity"); ids.add("sexual"); }
+          if (sig.mature_themes) { addR("Strong mature and psychological themes"); ids.add("mature_themes"); }
+          if (sig.scifi_peril) ids.add("scifi_peril");
+        } else if (cert === "18" || cert === "R18") {
+          if (sig.gore || sig.violence || sig.combat) { addR("Very strong, bloody, or graphic violence"); ids.add("violence"); }
+          if (sig.horror) { addR("Strong horror imagery and disturbing scenes"); ids.add("horror"); }
+          if (sig.substances || sig.crime) { addR("Hard drug misuse or adult underworld crime themes"); ids.add("substance"); }
+          if (sig.language || g.has("Comedy") || g.has("Crime") || g.has("Action") || g.has("Thriller") || g.has("Horror")) { addR("Very strong pervasive language"); ids.add("language"); }
+          if (sig.sexual || g.has("Romance")) { addR("Explicit sexual content or strong adult nudity"); ids.add("sexual"); }
+          if (sig.mature_themes) { addR("Intense adult dramatic themes"); ids.add("mature_themes"); }
+        } else {
+          if (genres.length) addR(`Catalog genres: ${genres.slice(0, 3).join(", ")}`);
+          if (sig.scifi_peril) ids.add("scifi_peril");
+          if (sig.combat || sig.violence) ids.add("violence");
+          if (sig.horror) ids.add("horror");
+          if (sig.substances || sig.crime) ids.add("substance");
+          if (sig.mature_themes) ids.add("mature_themes");
+          if (sig.family) ids.add("family");
+        }
+        if (!reasons.length) addR("Classified by UK age suitability & content tone");
+        return { reasons, reasonIds: [...ids] };
+      }
+
+      async function getFilmClassification(movieId, overviewHint) {
+        if (state.infoCache.has(movieId)) return state.infoCache.get(movieId);
+        try {
+          const res = await fetch(`${TMDB_BASE}/movie/${movieId}?api_key=${TMDB_KEY}&append_to_response=release_dates,keywords`);
+          const data = await res.json();
+          const genres = (data.genres || []).map((g) => g.name).filter(Boolean);
+          const list = data?.release_dates?.results || [];
+          const gb = list.find((r) => r.iso_3166_1 === "GB");
+          const gbCerts = [...new Set((gb?.release_dates || []).map((d) => normalizeUkCert(d.certification)).filter(Boolean))];
+          const descriptors = [...new Set((gb?.release_dates || []).flatMap((d) => d.descriptors || []).filter(Boolean))];
+          let primary = gbCerts[0] || "";
+          if (!primary) {
+            const us = list.find((r) => r.iso_3166_1 === "US");
+            primary = (us?.release_dates || []).map((d) => US_TO_UK[String(d.certification || "").toUpperCase()]).find(Boolean) || "NR";
+          }
+          const kwRaw = data?.keywords?.keywords || data?.keywords?.results || [];
+          const kwText = `${kwRaw.map((k) => k.name).join(" ")} ${data.overview || overviewHint || ""}`;
+          const { reasons, reasonIds } = classifyReasons(primary, descriptors, kwText, genres);
+          const info = { primary, all: gbCerts.length ? gbCerts : [primary], reasons, reasonIds, full: data };
+          state.infoCache.set(movieId, info);
+          return info;
+        } catch {
+          return { primary: "NR", all: ["NR"], reasons: ["Classification info unavailable"], reasonIds: [], full: {} };
+        }
+      }
+
+      async function runSearch() {
+        const q = el.searchInput.value.trim();
+        const selectedRating = RATINGS[state.ratingIndex];
+        const reasonObj = REASONS[state.reasonIndex];
+        showScreen("results");
+        el.resultsList.innerHTML = "";
+        el.resultsStatus.textContent = "Searching & analyzing UK reasons...";
+        try {
+          let rawItems = [];
+          if (q) {
+            const r1 = await fetch(`${TMDB_BASE}/search/movie?api_key=${TMDB_KEY}&query=${encodeURIComponent(q)}&include_adult=false&page=1`).then((r) => r.json());
+            rawItems = r1.results || [];
+          } else if (reasonObj.id !== "ALL") {
+            const params = new URLSearchParams({
+              api_key: TMDB_KEY,
+              sort_by: "popularity.desc",
+              include_adult: "false",
+              with_genres: reasonObj.genres,
+            });
+            if (selectedRating !== "ALL") {
+              params.set("certification_country", "GB");
+              params.set("certification", selectedRating);
+            } else if (reasonObj.id === "language" || reasonObj.id === "sexual") {
+              params.set("certification_country", "GB");
+              params.set("certification", "15|18");
+            } else if (reasonObj.id === "family") {
+              params.set("certification_country", "GB");
+              params.set("certification", "U|PG");
+            }
+            const [d1, d2] = await Promise.all([
+              fetch(`${TMDB_BASE}/discover/movie?${params}&page=1`).then((r) => r.json()),
+              fetch(`${TMDB_BASE}/discover/movie?${params}&page=2`).then((r) => r.json()),
+            ]);
+            rawItems = [...(d1.results || []), ...(d2.results || [])];
+          } else if (selectedRating !== "ALL") {
+            const d1 = await fetch(`${TMDB_BASE}/discover/movie?api_key=${TMDB_KEY}&certification_country=GB&certification=${encodeURIComponent(selectedRating)}&sort_by=popularity.desc&include_adult=false&page=1`).then((r) => r.json());
+            rawItems = d1.results || [];
+          } else {
+            const t1 = await fetch(`${TMDB_BASE}/trending/movie/week?api_key=${TMDB_KEY}`).then((r) => r.json());
+            rawItems = t1.results || [];
+          }
+
+          const dedup = [];
+          const seen = new Set();
+          for (const m of rawItems) {
+            if (m?.id && !seen.has(m.id)) {
+              seen.add(m.id);
+              dedup.push(m);
+            }
+          }
+          const slice = dedup.slice(0, 24);
+          const infos = await Promise.all(slice.map((m) => getFilmClassification(m.id, m.overview || "")));
+          let items = slice.map((m, i) => ({ ...m, ukInfo: infos[i] }));
+          if (selectedRating !== "ALL") {
+            items = items.filter((m) => (!q && m.ukInfo.primary === "NR") || m.ukInfo.all.includes(selectedRating));
+          }
+          if (reasonObj.id !== "ALL") {
+            items = items.filter((m) => m.ukInfo.reasonIds.includes(reasonObj.id));
+          }
+          state.results = items;
+          state.selectedIndex = 0;
+          renderResults();
+          const tags = [];
+          if (selectedRating !== "ALL") tags.push(`UK ${selectedRating}`);
+          if (reasonObj.id !== "ALL") tags.push(reasonObj.label);
+          el.resultsStatus.textContent = `${items.length} film${items.length === 1 ? "" : "s"}${tags.length ? ` • ${tags.join(" • ")}` : ""}`;
+        } catch {
+          el.resultsStatus.textContent = "Search failed (check connection)";
+        }
+      }
+
+      function renderResults() {
+        el.resultsList.innerHTML = "";
+        if (!state.results.length) {
+          el.resultsList.innerHTML = '<div class="card">No matching films found. Press Esc to adjust filters.</div>';
+          return;
+        }
+        state.results.forEach((film, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "film-row" + (idx === state.selectedIndex ? " active" : "");
+          const cert = film.ukInfo?.primary || "NR";
+          const year = (film.release_date || "").slice(0, 4) || "----";
+          const score = film.vote_average ? film.vote_average.toFixed(1) : "—";
+          btn.innerHTML = `
+            <span class="badge ${cert}">${cert}</span>
+            <span class="film-title">${film.title || film.name || "Untitled"}</span>
+            <span class="film-meta">${year} • ★${score}</span>
+          `;
+          btn.addEventListener("click", () => openDetails(idx));
+          el.resultsList.appendChild(btn);
+        });
+        const active = el.resultsList.children[state.selectedIndex];
+        if (active) active.scrollIntoView({ block: "nearest" });
+      }
+
+      function openDetails(idx) {
+        const film = state.results[idx];
+        if (!film) return;
+        state.selectedIndex = idx;
+        state.selectedFilm = film;
+        showScreen("details");
+        const full = film.ukInfo?.full || {};
+        const cert = film.ukInfo?.primary || "NR";
+        const reasons = film.ukInfo?.reasons || [];
+        const year = (film.release_date || "").slice(0, 4) || "----";
+        const mins = full.runtime ? `${Math.floor(full.runtime / 60)}h ${full.runtime % 60}m` : "";
+        const genres = (full.genres || []).slice(0, 3).map((g) => g.name).join(" • ");
+        el.detailTitle.textContent = film.title || film.name || "Untitled";
+        el.detailPoster.src = film.poster_path ? `https://image.tmdb.org/t/p/w185${film.poster_path}` : "";
+        el.detailSub.innerHTML = `<span class="badge ${cert}">${cert}</span><span>${year}</span>${mins ? `<span>${mins}</span>` : ""}<span>★ ${film.vote_average ? film.vote_average.toFixed(1) : "—"}</span>${genres ? `<span>${genres}</span>` : ""}`;
+        el.detailWhy.textContent = `Why UK ${cert}: ${reasons.slice(0, 3).join(" • ")}`;
+        el.detailOverview.textContent = full.overview || film.overview || "No description available.";
+        updateServerLabels();
+      }
+
+      function updateServerLabels() {
+        const p = PROVIDERS[state.providerIndex];
+        el.serverBtn.textContent = `Server: ${p.label}`;
+        el.playerServerBtn.textContent = `S • ${p.label}`;
+      }
+
+      function startWatch() {
+        if (!state.selectedFilm) return;
+        const p = PROVIDERS[state.providerIndex];
+        updateServerLabels();
+        el.playerTitle.textContent = state.selectedFilm.title || "PeteFilms";
+        el.playerFrame.src = p.url(state.selectedFilm.id);
+        showScreen("player");
+      }
+
+      function cycleServer() {
+        state.providerIndex = (state.providerIndex + 1) % PROVIDERS.length;
+        updateServerLabels();
+        if (state.screen === "player" && state.selectedFilm) {
+          el.playerFrame.src = PROVIDERS[state.providerIndex].url(state.selectedFilm.id);
+        }
+      }
+
+      el.searchBtn.addEventListener("click", runSearch);
+      el.resultsBackBtn.addEventListener("click", () => showScreen("home"));
+      el.detailsBackBtn.addEventListener("click", () => showScreen("results"));
+      el.watchBtn.addEventListener("click", startWatch);
+      el.serverBtn.addEventListener("click", cycleServer);
+      el.playerServerBtn.addEventListener("click", cycleServer);
+      el.playerCloseBtn.addEventListener("click", () => showScreen("home"));
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          if (state.screen === "player") showScreen("home");
+          else if (state.screen === "details") showScreen("results");
+          else if (state.screen === "results") showScreen("home");
+          return;
+        }
+        if (state.screen === "home") {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            runSearch();
+          }
+          return;
+        }
+        if (state.screen === "results") {
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            if (state.results.length) {
+              state.selectedIndex = (state.selectedIndex + 1) % state.results.length;
+              renderResults();
+            }
+          } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            if (state.results.length) {
+              state.selectedIndex = (state.selectedIndex - 1 + state.results.length) % state.results.length;
+              renderResults();
+            }
+          } else if (e.key === "Enter") {
+            e.preventDefault();
+            openDetails(state.selectedIndex);
+          }
+          return;
+        }
+        if (state.screen === "details") {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            startWatch();
+          } else if (e.key === "s" || e.key === "S") {
+            e.preventDefault();
+            cycleServer();
+          } else if (e.key === "ArrowDown") {
+            e.preventDefault();
+            el.detailOverview.scrollTop += 28;
+          } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            el.detailOverview.scrollTop -= 28;
+          }
+          return;
+        }
+        if (state.screen === "player") {
+          if (e.key === "s" || e.key === "S") {
+            e.preventDefault();
+            cycleServer();
+          }
+        }
+      });
+
+      renderRatings();
+      renderReasons();
+      showScreen("home");
+    })();
+  </script>
+</body>
+</html>

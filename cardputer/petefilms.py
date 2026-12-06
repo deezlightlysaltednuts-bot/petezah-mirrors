@@ -60,8 +60,8 @@ REASON_DISCOVER_GENRES = {
     "language": "80|35|28",
     "horror": "27|53",
     "substance": "80",
-    "mature_themes": "18",
-    "sexual": "10749|18",
+    "mature_themes": "18|36",
+    "sexual": "10749",
     "scifi_peril": "878|12",
     "family": "10751|16",
 }
@@ -535,6 +535,10 @@ class PeteFilmsApp:
         self.result_idx = 0
         self.result_scroll = 0
         self.status_msg = ""
+        self.next_page = 1
+        self.has_more = False
+        self.seen_ids: set[int] = set()
+        self.search_ctx: dict | None = None
 
         self.detail_film: dict | None = None
         self.detail_poster: Image.Image | None = None
@@ -610,29 +614,19 @@ class PeteFilmsApp:
         self.info_cache[movie_id] = info
         return info
 
-    def fetch_films(self) -> None:
-        selected_rating = RATINGS[self.rating_idx]
-        selected_reason_id, selected_reason_label = REASONS[self.reason_idx]
-        q = self.query.strip()
-
-        self.screen = "RESULTS"
-        self.results = []
-        self.result_idx = 0
-        self.result_scroll = 0
-        self.status_msg = "Searching TMDB..."
-        self.render()
-
+    def _fetch_and_classify_pages(self, ctx: dict, pages: list[int], max_candidates: int = 72) -> list[dict]:
+        q = ctx["query"]
+        selected_rating = ctx["rating"]
+        selected_reason_id = ctx["reason_id"]
         items: list[dict] = []
-        try:
+
+        for pg in pages:
             if q:
-                pages = [1, 2] if (selected_rating != "ALL" or selected_reason_id != "ALL") else [1]
-                for pg in pages:
-                    r = self.http.get(
-                        f"{TMDB_BASE}/search/movie",
-                        params={"api_key": TMDB_KEY, "query": q, "include_adult": "false", "page": pg},
-                        timeout=8,
-                    )
-                    items.extend(r.json().get("results") or [])
+                r = self.http.get(
+                    f"{TMDB_BASE}/search/movie",
+                    params={"api_key": TMDB_KEY, "query": q, "include_adult": "false", "page": pg},
+                    timeout=8,
+                )
             elif selected_reason_id != "ALL":
                 base_params: dict[str, str | int] = {
                     "api_key": TMDB_KEY,
@@ -643,15 +637,16 @@ class PeteFilmsApp:
                 if selected_rating != "ALL":
                     base_params["certification_country"] = "GB"
                     base_params["certification"] = selected_rating
-                elif selected_reason_id in ("language", "sexual"):
+                elif selected_reason_id in ("language", "sexual", "substance"):
                     base_params["certification_country"] = "GB"
                     base_params["certification"] = "15|18"
+                elif selected_reason_id in ("violence", "horror", "mature_themes"):
+                    base_params["certification_country"] = "GB"
+                    base_params["certification"] = "12A|12|15|18"
                 elif selected_reason_id == "family":
                     base_params["certification_country"] = "GB"
                     base_params["certification"] = "U|PG"
-                for pg in (1, 2):
-                    r = self.http.get(f"{TMDB_BASE}/discover/movie", params={**base_params, "page": pg}, timeout=8)
-                    items.extend(r.json().get("results") or [])
+                r = self.http.get(f"{TMDB_BASE}/discover/movie", params={**base_params, "page": pg}, timeout=8)
             elif selected_rating != "ALL":
                 r = self.http.get(
                     f"{TMDB_BASE}/discover/movie",
@@ -661,66 +656,129 @@ class PeteFilmsApp:
                         "certification": selected_rating,
                         "sort_by": "popularity.desc",
                         "include_adult": "false",
-                        "page": 1,
+                        "page": pg,
                     },
                     timeout=8,
                 )
-                items = r.json().get("results") or []
             else:
-                r = self.http.get(f"{TMDB_BASE}/trending/movie/week", params={"api_key": TMDB_KEY}, timeout=8)
-                items = r.json().get("results") or []
-
-            seen_ids = set()
-            unique_items = []
-            for m in items:
-                mid = m.get("id")
-                if mid and mid not in seen_ids:
-                    seen_ids.add(mid)
-                    unique_items.append(m)
-            unique_items = unique_items[:28]
-
-            with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
-                cls_map = dict(
-                    pool.map(
-                        lambda m: (m["id"], self.get_film_classification(m["id"], m.get("overview", ""))),
-                        unique_items,
-                    )
+                r = self.http.get(
+                    f"{TMDB_BASE}/trending/movie/week",
+                    params={"api_key": TMDB_KEY, "page": pg},
+                    timeout=8,
                 )
+            batch = r.json().get("results") or []
+            if not batch:
+                self.has_more = False
+                break
+            items.extend(batch)
 
-            filtered: list[dict] = []
-            for m in unique_items:
-                info = cls_map.get(m["id"], {})
-                cert = info.get("cert", "NR")
-                all_certs = info.get("all_certs", [cert])
-                reason_ids = info.get("reason_ids", [])
-                reasons = info.get("reasons", [])
+        unique_items: list[dict] = []
+        for m in items:
+            mid = m.get("id")
+            if mid and mid not in self.seen_ids:
+                self.seen_ids.add(mid)
+                unique_items.append(m)
+        unique_items = unique_items[:max_candidates]
+        if not unique_items:
+            return []
 
-                if not q and selected_rating != "ALL" and cert == "NR":
-                    cert = selected_rating
-                    all_certs = [selected_rating]
+        with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
+            cls_map = dict(
+                pool.map(
+                    lambda m: (m["id"], self.get_film_classification(m["id"], m.get("overview", ""))),
+                    unique_items,
+                )
+            )
 
-                if selected_rating != "ALL" and selected_rating not in all_certs:
-                    continue
-                if selected_reason_id != "ALL" and selected_reason_id not in reason_ids:
-                    continue
+        filtered: list[dict] = []
+        for m in unique_items:
+            info = cls_map.get(m["id"], {})
+            cert = info.get("cert", "NR")
+            all_certs = info.get("all_certs", [cert])
+            reason_ids = info.get("reason_ids", [])
+            reasons = info.get("reasons", [])
 
-                m["_uk_rating"] = cert
-                m["_uk_all"] = all_certs
-                m["_uk_reasons"] = reasons
-                m["_uk_reason_ids"] = reason_ids
-                m["_full"] = info.get("full") or {}
-                filtered.append(m)
+            if not q and selected_rating != "ALL" and cert == "NR":
+                cert = selected_rating
+                all_certs = [selected_rating]
 
-            self.results = filtered
-            tags = []
-            if selected_rating != "ALL":
-                tags.append(selected_rating)
-            if selected_reason_id != "ALL":
-                tags.append(selected_reason_label.split(" ")[0])
-            suffix = f" [{' • '.join(tags)}]" if tags else ""
-            self.status_msg = f"{len(filtered)} film{'s' if len(filtered) != 1 else ''}{suffix}"
+            if selected_rating != "ALL" and selected_rating not in all_certs:
+                continue
+            if selected_reason_id != "ALL" and selected_reason_id not in reason_ids:
+                continue
+
+            m["_uk_rating"] = cert
+            m["_uk_all"] = all_certs
+            m["_uk_reasons"] = reasons
+            m["_uk_reason_ids"] = reason_ids
+            m["_full"] = info.get("full") or {}
+            filtered.append(m)
+        return filtered
+
+    def _format_results_status(self) -> None:
+        if not self.search_ctx:
+            return
+        selected_rating = self.search_ctx["rating"]
+        selected_reason_id = self.search_ctx["reason_id"]
+        selected_reason_label = self.search_ctx["reason_label"]
+        tags = []
+        if selected_rating != "ALL":
+            tags.append(selected_rating)
+        if selected_reason_id != "ALL":
+            tags.append(selected_reason_label.split(" ")[0])
+        suffix = f" [{' • '.join(tags)}]" if tags else ""
+        cnt = len(self.results)
+        self.status_msg = f"{cnt} film{'s' if cnt != 1 else ''}{suffix}"
+
+    def fetch_films(self) -> None:
+        selected_rating = RATINGS[self.rating_idx]
+        selected_reason_id, selected_reason_label = REASONS[self.reason_idx]
+        q = self.query.strip()
+
+        self.screen = "RESULTS"
+        self.results = []
+        self.result_idx = 0
+        self.result_scroll = 0
+        self.seen_ids = set()
+        self.has_more = True
+        self.search_ctx = {
+            "query": q,
+            "rating": selected_rating,
+            "reason_id": selected_reason_id,
+            "reason_label": selected_reason_label,
+        }
+        self.status_msg = "Loading films..."
+        self.render()
+
+        try:
+            init_pages = [1, 2, 3, 4] if (not q or selected_rating != "ALL" or selected_reason_id != "ALL") else [1, 2]
+            self.results = self._fetch_and_classify_pages(self.search_ctx, init_pages, max_candidates=72)
+            self.next_page = init_pages[-1] + 1
+            self._format_results_status()
         except Exception as exc:
+            self.has_more = False
             self.status_msg = f"Error: {str(exc)[:28]}"
+
+    def load_more_films(self) -> int:
+        if not self.search_ctx or not self.has_more:
+            return 0
+        self.show_toast("Loading more films...", 2.5)
+        self.render()
+        try:
+            pages = [self.next_page, self.next_page + 1, self.next_page + 2]
+            more = self._fetch_and_classify_pages(self.search_ctx, pages, max_candidates=60)
+            self.next_page += 3
+            if not more:
+                self.has_more = False
+                self.show_toast("No more matching films", 1.4)
+                return 0
+            self.results.extend(more)
+            self._format_results_status()
+            self.show_toast(f"+{len(more)} films (total {len(self.results)})", 1.4)
+            return len(more)
+        except Exception as exc:
+            self.show_toast(f"Load err: {str(exc)[:20]}", 1.6)
+            return 0
 
     def open_details(self, film: dict) -> None:
         self.screen = "DETAILS"
@@ -1055,7 +1113,8 @@ class PeteFilmsApp:
             d.text((WIDTH - 12 - (mb[2] - mb[0]), y + 5), meta, font=FONT_10, fill=C_GOLD if active else C_MUTED)
             y += 26
 
-        d.text((8, 155), f"{self.result_idx + 1}/{len(self.results)}  Up/Dn:Pick  Enter:Open  Esc:Home", font=FONT_10, fill=C_MUTED)
+        more_mark = "+" if self.has_more else ""
+        d.text((8, 155), f"{self.result_idx + 1}/{len(self.results)}{more_mark}  M:More  Enter:Open  Esc:Home", font=FONT_10, fill=C_MUTED)
 
     def render_details(self, d: ImageDraw.ImageDraw, canvas: Image.Image) -> None:
         film = self.detail_film or {}
@@ -1159,14 +1218,30 @@ class PeteFilmsApp:
                 hp = self.audio.toggle()
                 self.show_toast("Audio: 3.5mm Headphones" if hp else "Audio: Speaker + HP")
                 return
+            if ch and ch.lower() == "m":
+                added = self.load_more_films()
+                if added > 0 and self.result_idx + 1 < len(self.results):
+                    self.result_idx += 1
+                return
             if not self.results:
                 return
             if code == ecodes.KEY_DOWN:
-                self.result_idx = (self.result_idx + 1) % len(self.results)
+                if self.result_idx + 1 < len(self.results):
+                    self.result_idx += 1
+                elif self.has_more and self.load_more_films() > 0:
+                    self.result_idx += 1
+                else:
+                    self.result_idx = 0
             elif code == ecodes.KEY_UP:
                 self.result_idx = (self.result_idx - 1) % len(self.results)
             elif code == ecodes.KEY_RIGHT:
-                self.result_idx = min(len(self.results) - 1, self.result_idx + 5)
+                if self.result_idx + 5 < len(self.results):
+                    self.result_idx += 5
+                elif self.has_more:
+                    self.load_more_films()
+                    self.result_idx = min(len(self.results) - 1, self.result_idx + 5)
+                else:
+                    self.result_idx = len(self.results) - 1
             elif code == ecodes.KEY_LEFT:
                 self.result_idx = max(0, self.result_idx - 5)
             elif code in (ecodes.KEY_ENTER, ecodes.KEY_KPENTER):

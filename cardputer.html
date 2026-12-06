@@ -401,9 +401,9 @@
         { id: "violence", label: "Violence & Combat", genres: "28|10752" },
         { id: "language", label: "Strong Language", genres: "80|35|28" },
         { id: "horror", label: "Horror & Threat", genres: "27|53" },
-        { id: "substance", label: "Crime & Substances", genres: "80" },
-        { id: "mature_themes", label: "Mature Themes", genres: "18" },
-        { id: "sexual", label: "Sex References / Nudity", genres: "10749|18" },
+        { id: "substance", label: "Crime & Substances", genres: "80|53" },
+        { id: "mature_themes", label: "Mature Themes", genres: "18|36" },
+        { id: "sexual", label: "Sex References / Nudity", genres: "10749" },
         { id: "scifi_peril", label: "Sci-Fi & Peril", genres: "878|12" },
         { id: "family", label: "Family Friendly", genres: "10751|16" },
       ];
@@ -425,6 +425,10 @@
         selectedFilm: null,
         providerIndex: 0,
         infoCache: new Map(),
+        nextPage: 1,
+        hasMore: false,
+        loadingMore: false,
+        seenIds: new Set(),
       };
 
       const el = {
@@ -501,6 +505,15 @@
           });
           el.reasonsRow.appendChild(btn);
         });
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
       }
 
       function normalizeUkCert(raw) {
@@ -609,75 +622,120 @@
         }
       }
 
-      async function runSearch() {
-        const q = el.searchInput.value.trim();
-        const selectedRating = RATINGS[state.ratingIndex];
-        const reasonObj = REASONS[state.reasonIndex];
-        showScreen("results");
-        el.resultsList.innerHTML = "";
-        el.resultsStatus.textContent = "Searching & analyzing UK reasons...";
-        try {
-          let rawItems = [];
+      async function fetchAndFilterPages(ctx, pages, maxCandidates) {
+        const { q, selectedRating, reasonObj } = ctx;
+        const reqs = pages.map((pg) => {
           if (q) {
-            const r1 = await fetch(`${TMDB_BASE}/search/movie?api_key=${TMDB_KEY}&query=${encodeURIComponent(q)}&include_adult=false&page=1`).then((r) => r.json());
-            rawItems = r1.results || [];
-          } else if (reasonObj.id !== "ALL") {
+            return fetch(`${TMDB_BASE}/search/movie?api_key=${TMDB_KEY}&query=${encodeURIComponent(q)}&include_adult=false&page=${pg}`).then((r) => r.json());
+          }
+          if (reasonObj.id !== "ALL") {
             const params = new URLSearchParams({
               api_key: TMDB_KEY,
               sort_by: "popularity.desc",
               include_adult: "false",
               with_genres: reasonObj.genres,
+              page: String(pg),
             });
             if (selectedRating !== "ALL") {
               params.set("certification_country", "GB");
               params.set("certification", selectedRating);
-            } else if (reasonObj.id === "language" || reasonObj.id === "sexual") {
+            } else if (reasonObj.id === "language" || reasonObj.id === "sexual" || reasonObj.id === "substance") {
               params.set("certification_country", "GB");
               params.set("certification", "15|18");
+            } else if (reasonObj.id === "violence" || reasonObj.id === "horror" || reasonObj.id === "mature_themes") {
+              params.set("certification_country", "GB");
+              params.set("certification", "12A|12|15|18");
             } else if (reasonObj.id === "family") {
               params.set("certification_country", "GB");
               params.set("certification", "U|PG");
             }
-            const [d1, d2] = await Promise.all([
-              fetch(`${TMDB_BASE}/discover/movie?${params}&page=1`).then((r) => r.json()),
-              fetch(`${TMDB_BASE}/discover/movie?${params}&page=2`).then((r) => r.json()),
-            ]);
-            rawItems = [...(d1.results || []), ...(d2.results || [])];
-          } else if (selectedRating !== "ALL") {
-            const d1 = await fetch(`${TMDB_BASE}/discover/movie?api_key=${TMDB_KEY}&certification_country=GB&certification=${encodeURIComponent(selectedRating)}&sort_by=popularity.desc&include_adult=false&page=1`).then((r) => r.json());
-            rawItems = d1.results || [];
-          } else {
-            const t1 = await fetch(`${TMDB_BASE}/trending/movie/week?api_key=${TMDB_KEY}`).then((r) => r.json());
-            rawItems = t1.results || [];
+            return fetch(`${TMDB_BASE}/discover/movie?${params}`).then((r) => r.json());
           }
-
-          const dedup = [];
-          const seen = new Set();
-          for (const m of rawItems) {
-            if (m?.id && !seen.has(m.id)) {
-              seen.add(m.id);
-              dedup.push(m);
-            }
-          }
-          const slice = dedup.slice(0, 24);
-          const infos = await Promise.all(slice.map((m) => getFilmClassification(m.id, m.overview || "")));
-          let items = slice.map((m, i) => ({ ...m, ukInfo: infos[i] }));
           if (selectedRating !== "ALL") {
-            items = items.filter((m) => (!q && m.ukInfo.primary === "NR") || m.ukInfo.all.includes(selectedRating));
+            return fetch(`${TMDB_BASE}/discover/movie?api_key=${TMDB_KEY}&certification_country=GB&certification=${encodeURIComponent(selectedRating)}&sort_by=popularity.desc&include_adult=false&page=${pg}`).then((r) => r.json());
           }
-          if (reasonObj.id !== "ALL") {
-            items = items.filter((m) => m.ukInfo.reasonIds.includes(reasonObj.id));
+          return fetch(`${TMDB_BASE}/trending/movie/week?api_key=${TMDB_KEY}&page=${pg}`).then((r) => r.json());
+        });
+
+        const pageData = await Promise.all(reqs);
+        const rawItems = pageData.flatMap((d) => d.results || []);
+        if (!rawItems.length) state.hasMore = false;
+
+        const dedup = [];
+        for (const m of rawItems) {
+          if (m?.id && !state.seenIds.has(m.id)) {
+            state.seenIds.add(m.id);
+            dedup.push(m);
           }
-          state.results = items;
+        }
+        const slice = dedup.slice(0, maxCandidates);
+        if (!slice.length) return [];
+
+        const infos = [];
+        for (let i = 0; i < slice.length; i += 12) {
+          const batch = slice.slice(i, i + 12);
+          const resolved = await Promise.all(batch.map((m) => getFilmClassification(m.id, m.overview || "")));
+          infos.push(...resolved);
+        }
+        let items = slice.map((m, i) => ({ ...m, ukInfo: infos[i] }));
+        if (selectedRating !== "ALL") {
+          items = items.filter((m) => (!q && m.ukInfo.primary === "NR") || m.ukInfo.all.includes(selectedRating));
+        }
+        if (reasonObj.id !== "ALL") {
+          items = items.filter((m) => m.ukInfo.reasonIds.includes(reasonObj.id));
+        }
+        return items;
+      }
+
+      function updateResultsHeader() {
+        const ctx = state.searchCtx;
+        if (!ctx) return;
+        const tags = [];
+        if (ctx.selectedRating !== "ALL") tags.push(`UK ${ctx.selectedRating}`);
+        if (ctx.reasonObj.id !== "ALL") tags.push(ctx.reasonObj.label);
+        el.resultsStatus.textContent = `${state.results.length} film${state.results.length === 1 ? "" : "s"}${tags.length ? ` • ${tags.join(" • ")}` : ""}`;
+      }
+
+      async function runSearch() {
+        const q = el.searchInput.value.trim();
+        const selectedRating = RATINGS[state.ratingIndex];
+        const reasonObj = REASONS[state.reasonIndex];
+        state.seenIds = new Set();
+        state.hasMore = true;
+        state.loadingMore = false;
+        state.searchCtx = { q, selectedRating, reasonObj };
+        showScreen("results");
+        el.resultsList.innerHTML = "";
+        el.resultsStatus.textContent = "Searching & loading films...";
+        try {
+          const initPages = !q || selectedRating !== "ALL" || reasonObj.id !== "ALL" ? [1, 2, 3, 4, 5] : [1, 2, 3];
+          state.results = await fetchAndFilterPages(state.searchCtx, initPages, 100);
+          state.nextPage = initPages[initPages.length - 1] + 1;
           state.selectedIndex = 0;
           renderResults();
-          const tags = [];
-          if (selectedRating !== "ALL") tags.push(`UK ${selectedRating}`);
-          if (reasonObj.id !== "ALL") tags.push(reasonObj.label);
-          el.resultsStatus.textContent = `${items.length} film${items.length === 1 ? "" : "s"}${tags.length ? ` • ${tags.join(" • ")}` : ""}`;
+          updateResultsHeader();
         } catch {
           el.resultsStatus.textContent = "Search failed (check connection)";
         }
+      }
+
+      async function loadMoreResults() {
+        if (!state.searchCtx || !state.hasMore || state.loadingMore) return;
+        state.loadingMore = true;
+        renderResults();
+        try {
+          const pages = [state.nextPage, state.nextPage + 1, state.nextPage + 2, state.nextPage + 3];
+          const more = await fetchAndFilterPages(state.searchCtx, pages, 80);
+          state.nextPage += 4;
+          if (more.length) {
+            state.results = [...state.results, ...more];
+          } else {
+            state.hasMore = false;
+          }
+          updateResultsHeader();
+        } catch {}
+        state.loadingMore = false;
+        renderResults();
       }
 
       function renderResults() {
@@ -690,17 +748,29 @@
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "film-row" + (idx === state.selectedIndex ? " active" : "");
-          const cert = film.ukInfo?.primary || "NR";
-          const year = (film.release_date || "").slice(0, 4) || "----";
-          const score = film.vote_average ? film.vote_average.toFixed(1) : "—";
+          const rawCert = String(film.ukInfo?.primary || "NR").replace(/[^A-Z0-9]/gi, "") || "NR";
+          const cert = escapeHtml(rawCert);
+          const year = escapeHtml((film.release_date || "").slice(0, 4) || "----");
+          const score = escapeHtml(film.vote_average ? film.vote_average.toFixed(1) : "—");
+          const title = escapeHtml(film.title || film.name || "Untitled");
           btn.innerHTML = `
-            <span class="badge ${cert}">${cert}</span>
-            <span class="film-title">${film.title || film.name || "Untitled"}</span>
+            <span class="badge ${rawCert}">${cert}</span>
+            <span class="film-title">${title}</span>
             <span class="film-meta">${year} • ★${score}</span>
           `;
           btn.addEventListener("click", () => openDetails(idx));
           el.resultsList.appendChild(btn);
         });
+        if (state.hasMore) {
+          const moreBtn = document.createElement("button");
+          moreBtn.type = "button";
+          moreBtn.id = "loadMoreBtn";
+          moreBtn.className = "btn primary";
+          moreBtn.disabled = state.loadingMore;
+          moreBtn.textContent = state.loadingMore ? "Loading more films..." : "+ Load More Films (M)";
+          moreBtn.addEventListener("click", loadMoreResults);
+          el.resultsList.appendChild(moreBtn);
+        }
         const active = el.resultsList.children[state.selectedIndex];
         if (active) active.scrollIntoView({ block: "nearest" });
       }
@@ -712,15 +782,17 @@
         state.selectedFilm = film;
         showScreen("details");
         const full = film.ukInfo?.full || {};
-        const cert = film.ukInfo?.primary || "NR";
+        const rawCert = String(film.ukInfo?.primary || "NR").replace(/[^A-Z0-9]/gi, "") || "NR";
+        const cert = escapeHtml(rawCert);
         const reasons = film.ukInfo?.reasons || [];
-        const year = (film.release_date || "").slice(0, 4) || "----";
-        const mins = full.runtime ? `${Math.floor(full.runtime / 60)}h ${full.runtime % 60}m` : "";
-        const genres = (full.genres || []).slice(0, 3).map((g) => g.name).join(" • ");
+        const year = escapeHtml((film.release_date || "").slice(0, 4) || "----");
+        const mins = full.runtime ? escapeHtml(`${Math.floor(full.runtime / 60)}h ${full.runtime % 60}m`) : "";
+        const genres = escapeHtml((full.genres || []).slice(0, 3).map((g) => g.name).join(" • "));
         el.detailTitle.textContent = film.title || film.name || "Untitled";
-        el.detailPoster.src = film.poster_path ? `https://image.tmdb.org/t/p/w185${film.poster_path}` : "";
-        el.detailSub.innerHTML = `<span class="badge ${cert}">${cert}</span><span>${year}</span>${mins ? `<span>${mins}</span>` : ""}<span>★ ${film.vote_average ? film.vote_average.toFixed(1) : "—"}</span>${genres ? `<span>${genres}</span>` : ""}`;
-        el.detailWhy.textContent = `Why UK ${cert}: ${reasons.slice(0, 3).join(" • ")}`;
+        el.detailPoster.src = film.poster_path ? `https://image.tmdb.org/t/p/w185${encodeURIComponent(film.poster_path).replace(/%2F/g, "/")}` : "";
+        const score = escapeHtml(film.vote_average ? film.vote_average.toFixed(1) : "—");
+        el.detailSub.innerHTML = `<span class="badge ${rawCert}">${cert}</span><span>${year}</span>${mins ? `<span>${mins}</span>` : ""}<span>★ ${score}</span>${genres ? `<span>${genres}</span>` : ""}`;
+        el.detailWhy.textContent = `Why UK ${rawCert}: ${reasons.slice(0, 3).join(" • ")}`;
         el.detailOverview.textContent = full.overview || film.overview || "No description available.";
         updateServerLabels();
       }
@@ -787,6 +859,9 @@
           } else if (e.key === "Enter") {
             e.preventDefault();
             openDetails(state.selectedIndex);
+          } else if (e.key === "m" || e.key === "M") {
+            e.preventDefault();
+            loadMoreResults();
           }
           return;
         }

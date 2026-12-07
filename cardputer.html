@@ -395,7 +395,7 @@
     (function () {
       const TMDB_KEY = "9c4a0f590eb9b5d3af6b1fc6966cdccc";
       const TMDB_BASE = "https://api.themoviedb.org/3";
-      const RATINGS = ["ALL", "U", "PG", "12A", "12", "15", "18"];
+      const RATINGS = ["ALL", "U", "PG", "12A", "12", "15"];
       const REASONS = [
         { id: "ALL", label: "Any Reason" },
         { id: "violence", label: "Violence & Combat", genres: "28|10752" },
@@ -606,15 +606,17 @@
           const gb = list.find((r) => r.iso_3166_1 === "GB");
           const gbCerts = [...new Set((gb?.release_dates || []).map((d) => normalizeUkCert(d.certification)).filter(Boolean))];
           const descriptors = [...new Set((gb?.release_dates || []).flatMap((d) => d.descriptors || []).filter(Boolean))];
-          let primary = gbCerts[0] || "";
-          if (!primary) {
+          let rawPrimary = gbCerts[0] || "";
+          if (!rawPrimary) {
             const us = list.find((r) => r.iso_3166_1 === "US");
-            primary = (us?.release_dates || []).map((d) => US_TO_UK[String(d.certification || "").toUpperCase()]).find(Boolean) || "NR";
+            rawPrimary = (us?.release_dates || []).map((d) => US_TO_UK[String(d.certification || "").toUpperCase()]).find(Boolean) || "NR";
           }
+          const primary = data?.adult === true ? "18" : (rawPrimary || "NR");
+          const allCerts = data?.adult === true ? ["18"] : (gbCerts.length ? gbCerts : [primary]);
           const kwRaw = data?.keywords?.keywords || data?.keywords?.results || [];
           const kwText = `${kwRaw.map((k) => k.name).join(" ")} ${data.overview || overviewHint || ""}`;
           const { reasons, reasonIds } = classifyReasons(primary, descriptors, kwText, genres);
-          const info = { primary, all: gbCerts.length ? gbCerts : [primary], reasons, reasonIds, full: data };
+          const info = { primary, all: allCerts, reasons, reasonIds, full: data };
           state.infoCache.set(movieId, info);
           return info;
         } catch {
@@ -634,27 +636,26 @@
               sort_by: "popularity.desc",
               include_adult: "false",
               with_genres: reasonObj.genres,
+              certification_country: "GB",
               page: String(pg),
             });
             if (selectedRating !== "ALL") {
-              params.set("certification_country", "GB");
               params.set("certification", selectedRating);
             } else if (reasonObj.id === "language" || reasonObj.id === "sexual" || reasonObj.id === "substance") {
-              params.set("certification_country", "GB");
-              params.set("certification", "15|18");
+              params.set("certification", "15");
             } else if (reasonObj.id === "violence" || reasonObj.id === "horror" || reasonObj.id === "mature_themes") {
-              params.set("certification_country", "GB");
-              params.set("certification", "12A|12|15|18");
+              params.set("certification", "12A|12|15");
             } else if (reasonObj.id === "family") {
-              params.set("certification_country", "GB");
               params.set("certification", "U|PG");
+            } else {
+              params.set("certification.lte", "15");
             }
             return fetch(`${TMDB_BASE}/discover/movie?${params}`).then((r) => r.json());
           }
           if (selectedRating !== "ALL") {
             return fetch(`${TMDB_BASE}/discover/movie?api_key=${TMDB_KEY}&certification_country=GB&certification=${encodeURIComponent(selectedRating)}&sort_by=popularity.desc&include_adult=false&page=${pg}`).then((r) => r.json());
           }
-          return fetch(`${TMDB_BASE}/trending/movie/week?api_key=${TMDB_KEY}&page=${pg}`).then((r) => r.json());
+          return fetch(`${TMDB_BASE}/discover/movie?api_key=${TMDB_KEY}&certification_country=GB&certification.lte=15&sort_by=popularity.desc&include_adult=false&vote_count.gte=40&page=${pg}`).then((r) => r.json());
         });
 
         const pageData = await Promise.all(reqs);
@@ -663,7 +664,7 @@
 
         const dedup = [];
         for (const m of rawItems) {
-          if (m?.id && !state.seenIds.has(m.id)) {
+          if (m?.id && m.adult !== true && !state.seenIds.has(m.id)) {
             state.seenIds.add(m.id);
             dedup.push(m);
           }
@@ -678,6 +679,13 @@
           infos.push(...resolved);
         }
         let items = slice.map((m, i) => ({ ...m, ukInfo: infos[i] }));
+        items = items.filter((m) => {
+          if (m.adult === true) return false;
+          const p = String(m.ukInfo?.primary || "").toUpperCase();
+          if (p === "18" || p === "R18") return false;
+          const all = Array.isArray(m.ukInfo?.all) ? m.ukInfo.all : [];
+          return !all.some((c) => c === "18" || c === "R18");
+        });
         if (selectedRating !== "ALL") {
           items = items.filter((m) => (!q && m.ukInfo.primary === "NR") || m.ukInfo.all.includes(selectedRating));
         }
@@ -805,6 +813,12 @@
 
       function startWatch() {
         if (!state.selectedFilm) return;
+        const pCert = String(state.selectedFilm.ukInfo?.primary || "").toUpperCase();
+        const allCerts = Array.isArray(state.selectedFilm.ukInfo?.all) ? state.selectedFilm.ukInfo.all : [];
+        if (state.selectedFilm.adult === true || pCert === "18" || pCert === "R18" || allCerts.includes("18") || allCerts.includes("R18")) {
+          showScreen("home");
+          return;
+        }
         const p = PROVIDERS[state.providerIndex];
         updateServerLabels();
         el.playerTitle.textContent = state.selectedFilm.title || "PeteFilms";

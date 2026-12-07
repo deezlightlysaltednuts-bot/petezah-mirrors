@@ -43,7 +43,7 @@ WIDTH = 320
 HEIGHT = 170
 MPV_SOCK = "/tmp/petefilms-mpv.sock"
 
-RATINGS = ["ALL", "U", "PG", "12A", "12", "15", "18"]
+RATINGS = ["ALL", "U", "PG", "12A", "12", "15"]
 REASONS = [
     ("ALL", "Any Reason"),
     ("violence", "Violence & Combat"),
@@ -594,8 +594,8 @@ class PeteFilmsApp:
                             break
                 if cert:
                     break
-        cert = cert or "NR"
-        all_certs = gb_certs if gb_certs else [cert]
+        cert = "18" if data.get("adult") else (cert or "NR")
+        all_certs = ["18"] if data.get("adult") else (gb_certs if gb_certs else [cert])
 
         kw_block = data.get("keywords") or {}
         kw_list = kw_block.get("keywords") or kw_block.get("results") or []
@@ -633,19 +633,18 @@ class PeteFilmsApp:
                     "sort_by": "popularity.desc",
                     "include_adult": "false",
                     "with_genres": REASON_DISCOVER_GENRES.get(selected_reason_id, ""),
+                    "certification_country": "GB",
                 }
                 if selected_rating != "ALL":
-                    base_params["certification_country"] = "GB"
                     base_params["certification"] = selected_rating
                 elif selected_reason_id in ("language", "sexual", "substance"):
-                    base_params["certification_country"] = "GB"
-                    base_params["certification"] = "15|18"
+                    base_params["certification"] = "15"
                 elif selected_reason_id in ("violence", "horror", "mature_themes"):
-                    base_params["certification_country"] = "GB"
-                    base_params["certification"] = "12A|12|15|18"
+                    base_params["certification"] = "12A|12|15"
                 elif selected_reason_id == "family":
-                    base_params["certification_country"] = "GB"
                     base_params["certification"] = "U|PG"
+                else:
+                    base_params["certification.lte"] = "15"
                 r = self.http.get(f"{TMDB_BASE}/discover/movie", params={**base_params, "page": pg}, timeout=8)
             elif selected_rating != "ALL":
                 r = self.http.get(
@@ -662,8 +661,16 @@ class PeteFilmsApp:
                 )
             else:
                 r = self.http.get(
-                    f"{TMDB_BASE}/trending/movie/week",
-                    params={"api_key": TMDB_KEY, "page": pg},
+                    f"{TMDB_BASE}/discover/movie",
+                    params={
+                        "api_key": TMDB_KEY,
+                        "certification_country": "GB",
+                        "certification.lte": "15",
+                        "sort_by": "popularity.desc",
+                        "include_adult": "false",
+                        "vote_count.gte": 40,
+                        "page": pg,
+                    },
                     timeout=8,
                 )
             batch = r.json().get("results") or []
@@ -675,7 +682,7 @@ class PeteFilmsApp:
         unique_items: list[dict] = []
         for m in items:
             mid = m.get("id")
-            if mid and mid not in self.seen_ids:
+            if mid and not m.get("adult") and mid not in self.seen_ids:
                 self.seen_ids.add(mid)
                 unique_items.append(m)
         unique_items = unique_items[:max_candidates]
@@ -697,6 +704,9 @@ class PeteFilmsApp:
             all_certs = info.get("all_certs", [cert])
             reason_ids = info.get("reason_ids", [])
             reasons = info.get("reasons", [])
+
+            if m.get("adult") or cert in ("18", "R18") or any(c in ("18", "R18") for c in all_certs):
+                continue
 
             if not q and selected_rating != "ALL" and cert == "NR":
                 cert = selected_rating
@@ -901,6 +911,11 @@ class PeteFilmsApp:
                 pass
 
     def play_film(self, film: dict) -> None:
+        all_certs = film.get("_uk_all") or []
+        if film.get("adult") or film.get("_uk_rating") in ("18", "R18") or any(c in ("18", "R18") for c in all_certs):
+            self.show_toast("18+ films removed", 2.0)
+            self.screen = "RESULTS"
+            return
         self.screen = "PLAYING"
         self.draw_loading_overlay("PETEFILMS • LOADING", f"Connecting: {(film.get('title') or 'Film')[:22]}")
         stream_url, hdrs, mode_label = self.resolve_stream(film)

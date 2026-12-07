@@ -1855,6 +1855,66 @@
         "Casual"
       ],
       "via": "ubg"
+    },
+    {
+      "id": "retro-bowl",
+      "label": "Retro Bowl",
+      "url": "/games/ubg/retro-bowl.html",
+      "imageUrl": "/storage/images/games/retro-bowl.svg",
+      "categories": [
+        "Sports",
+        "Action"
+      ]
+    },
+    {
+      "id": "slope-3",
+      "label": "Slope 3",
+      "url": "/games/ubg/slope-3.html",
+      "imageUrl": "/storage/images/games/slope-3.svg",
+      "categories": [
+        "Skill",
+        "Racing"
+      ]
+    },
+    {
+      "id": "run-3",
+      "label": "Run 3",
+      "url": "/games/ubg/run-3.html",
+      "imageUrl": "/storage/images/games/run-3.svg",
+      "categories": [
+        "Skill",
+        "Action"
+      ]
+    },
+    {
+      "id": "moto-x3m-winter",
+      "label": "Moto X3M Winter",
+      "url": "/games/ubg/moto-x3m-winter.html",
+      "imageUrl": "/storage/images/games/moto-x3m-winter.svg",
+      "categories": [
+        "Racing",
+        "🎄 Holiday & Winter"
+      ]
+    },
+    {
+      "id": "paper-io-2",
+      "label": "Paper.io 2",
+      "url": "/games/ubg/paper-io-2.html",
+      "imageUrl": "/storage/images/games/paper-io-2.svg",
+      "categories": [
+        "Io",
+        "Action"
+      ]
+    },
+    {
+      "id": "ovo",
+      "label": "OvO",
+      "url": "/games/ubg/ovo.html",
+      "imageUrl": "/storage/images/games/ovo.svg",
+      "categories": [
+        "Skill",
+        "Action"
+      ]
     }
   ]
 }

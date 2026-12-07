@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- pz-ipad-shim --><script>(function(){try{var P=/jsdelivr|githack|github\.io|statically/i.test(location.hostname)?'https://petezah-ochre.vercel.app/api/cdn/':'/api/cdn/';var WP=/jsdelivr|githack|github\.io|statically/i.test(location.hostname)?'https://petezah-ochre.vercel.app/api/webproxy?url=':'/api/webproxy?url=';try{window.showUnitywebNoSupport=window.showUnitywebNoSupport||function(){};if(window.parent&&window.parent!==window&&!window.parent.showUnitywebNoSupport){try{window.parent.showUnitywebNoSupport=function(){};}catch(e){}}}catch(e){}function rw(u){if(u&&typeof u==='object'&&typeof u.href==='string')u=u.href;if(typeof u!=='string'||!u)return u;if(u.indexOf('/api/cdn/')!==-1||u.indexOf('/api/webproxy')!==-1)return u.indexOf('/api/cdn/')===0&&P.indexOf('https://')===0?P+u.slice(9):u;if(/^(?:data:|blob:|about:|javascript:|mailto:|ws:|wss:|#)/i.test(u))return u;if(u.indexOf('//')===0)u='https:'+u;var m=u.match(/^https?:\/\/([^/?#]+)(\/[^#?]*)?(\?[^#]*)?(#.*)?$/i);if(m){var h=m[1].toLowerCase();if(/(?:googletagmanager\.com|google-analytics\.com|googlesyndication\.com|doubleclick\.net|cloudflareinsights\.com|imasdk\.googleapis\.com|cpmstar\.com|sessions\.bugsnag\.com|firebaseinstallations\.googleapis\.com|adplox|popads)/i.test(h))return (h.indexOf('bugsnag')!==-1||h.indexOf('firebaseinstallations')!==-1)?'data:application/json,{}':'data:text/javascript,';if(h===location.host.toLowerCase()||h==='petezah-ochre.vercel.app')return u;return P+m[1]+(m[2]||'/')+(m[3]||'')+(m[4]||'');}return u;}function rwi(u){if(u&&typeof u==='object'&&typeof u.href==='string')u=u.href;if(typeof u!=='string'||!u)return u;if(u.indexOf('/api/cdn/')!==-1||u.indexOf('/api/webproxy')!==-1||/^(?:data:|blob:|about:|javascript:|#)/i.test(u))return u;if(u.indexOf('//')===0)u='https:'+u;var m=u.match(/^https?:\/\/([^/?#]+)/i);if(m&&m[1].toLowerCase()!==location.host.toLowerCase()&&m[1].toLowerCase()!=='petezah-ochre.vercel.app')return WP+encodeURIComponent(u);return rw(u);}function fixBases(){try{var bs=document.querySelectorAll("base[href]");for(var i=0;i<bs.length;i++){var h=bs[i].getAttribute("href");var n=rw(h);if(n!==h)bs[i].setAttribute("href",n);}}catch(e){}}fixBases();try{if(typeof MutationObserver!=="undefined"){var mo=new MutationObserver(fixBases);mo.observe(document.documentElement,{childList:true,subtree:true});}}catch(e){}if(typeof window.fetch==="function"){var of=window.fetch;window.fetch=function(inp,init){try{if(typeof inp==="string"){inp=rw(inp);}else if(inp instanceof URL){inp=rw(inp.href);}else if(inp&&inp.url){var nu=rw(inp.url);if(nu!==inp.url){try{inp=new Request(nu,inp);}catch(rqErr){inp=nu;}}}}catch(e){}var uStr=typeof inp==="string"?inp:(inp&&inp.url)||"";var p=of.call(window,inp,init);if(uStr.indexOf("/api/cdn/")!==-1){return p.then(function(r){if(r&&r.status>=502&&r.status<=504){return new Promise(function(res){setTimeout(function(){res(of.call(window,inp,init));},350);});}return r;},function(){return new Promise(function(res,rej){setTimeout(function(){of.call(window,inp,init).then(res,rej);},350);});});}return p;};}try{var ox=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){try{if(typeof u==="string"||(u&&typeof u.href==="string"))arguments[1]=rw(u);}catch(e){}return ox.apply(this,arguments);};}catch(e){}try{var osa=Element.prototype.setAttribute;Element.prototype.setAttribute=function(k,v){try{var lk=String(k).toLowerCase();if((lk==="src"||lk==="href"||lk==="data-src")&&(typeof v==="string"||(v&&v.href))){v=(this.tagName==="IFRAME"&&lk==="src")?rwi(v):rw(v);}}catch(e){}return osa.call(this,k,v);};}catch(e){}function patchProp(proto,prop,fn){try{var d=Object.getOwnPropertyDescriptor(proto,prop);if(d&&d.set){Object.defineProperty(proto,prop,{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){return d.set.call(this,fn(v));}});}}catch(e){}}if(window.HTMLScriptElement)patchProp(HTMLScriptElement.prototype,"src",rw);if(window.HTMLImageElement)patchProp(HTMLImageElement.prototype,"src",rw);if(window.HTMLLinkElement)patchProp(HTMLLinkElement.prototype,"href",rw);if(window.HTMLSourceElement)patchProp(HTMLSourceElement.prototype,"src",rw);if(window.HTMLAudioElement)patchProp(HTMLAudioElement.prototype,"src",rw);if(window.HTMLMediaElement)patchProp(HTMLMediaElement.prototype,"src",rw);if(window.HTMLIFrameElement)patchProp(HTMLIFrameElement.prototype,"src",rwi);try{if(window.Audio){var OA=window.Audio;window.Audio=function(u){return new OA(typeof u==="string"?rw(u):u);};window.Audio.prototype=OA.prototype;}}catch(e){}try{if(typeof WebAssembly!=="undefined"&&typeof WebAssembly.instantiateStreaming==="function"){var ois=WebAssembly.instantiateStreaming;WebAssembly.instantiateStreaming=function(src,imp){return Promise.resolve(src).then(function(r){var ct=(r&&r.headers&&r.headers.get)?String(r.headers.get("content-type")||"").toLowerCase():"";if(ct.indexOf("application/wasm")!==-1){var backup=r&&r.clone?r.clone():null;return Promise.resolve(ois.call(WebAssembly,r,imp)).catch(function(err){if(backup&&backup.arrayBuffer){return backup.arrayBuffer().then(function(buf){return WebAssembly.instantiate(buf,imp);});}throw err;});}if(r&&r.arrayBuffer){return r.arrayBuffer().then(function(buf){return WebAssembly.instantiate(buf,imp);});}return ois.call(WebAssembly,r,imp);});};}}catch(e){}function patchUL(ul){if(!ul||typeof ul!=="object")return ul;try{if(ul.SystemInfo){ul.SystemInfo.mobile=false;ul.SystemInfo.hasWebGL=ul.SystemInfo.hasWebGL||1;}ul.compatibilityCheck=function(e,ok){if(typeof ok==="function")ok();};if(ul.Error){ul.Error.popup=function(m,cbs){if(cbs&&cbs[0]&&typeof cbs[0].callback==="function"){try{cbs[0].callback();}catch(e){}}};var oh=ul.Error.handler;if(typeof oh==="function"&&!oh.__pzw){ul.Error.handler=function(m){if(String(m||"").indexOf("not currently supported")!==-1)return true;try{return oh.apply(this,arguments);}catch(e){return false;}};ul.Error.handler.__pzw=1;}}if(ul.Progress&&typeof ul.Progress.update==="function"&&!ul.Progress.update.__pzw){var opu=ul.Progress.update;ul.Progress.update=function(e,t,r){try{return opu.apply(this,arguments);}catch(ex){}};ul.Progress.update.__pzw=1;}if(typeof ul.instantiate==="function"&&!ul.instantiate.__pzw){var oi=ul.instantiate;ul.instantiate=function(c,u,o){o=o||{};o.compatibilityCheck=function(e,ok){if(typeof ok==="function")ok();};return oi.call(ul,c,u,o);};ul.instantiate.__pzw=1;}}catch(e){}return ul;}try{var _ul=window.UnityLoader?patchUL(window.UnityLoader):undefined;Object.defineProperty(window,"UnityLoader",{configurable:true,enumerable:true,get:function(){return _ul;},set:function(v){_ul=patchUL(v);}});}catch(e){}try{document.addEventListener("load",function(){if(window.UnityLoader)patchUL(window.UnityLoader);},true);}catch(e){}try{var OW=window.Worker;if(OW){window.Worker=function(u,o){var ru=rw(typeof u==="string"?u:(u&&u.href?u.href:u));if(typeof ru==="string"&&(!o||o.type!=="module")&&ru.indexOf("/api/cdn/")!==-1&&typeof Blob!=="undefined"&&URL.createObjectURL){try{var abs=new URL(ru,location.href).href;var b=new Blob(["(function(){var P="+JSON.stringify(P.indexOf("http")===0?P:location.origin+"/api/cdn/")+";function rw(u){if(u&&typeof u==='object'&&u.href)u=u.href;if(typeof u!=='string'||!u||u.indexOf('/api/cdn/')!==-1||/^(?:data:|blob:|about:|#)/i.test(u))return u;if(u.indexOf('//')===0)u='https:'+u;var m=u.match(/^https?:\\/\\/([^/?#]+)(\\/.*)?$/i);if(m&&m[1].toLowerCase()!=='"+location.host.toLowerCase()+"')return P+m[1]+(m[2]||'/');return u;}var of=self.fetch;if(of)self.fetch=function(i,n){try{if(typeof i==='string')i=rw(i);else if(i&&i.url){var nu=rw(i.url);if(nu!==i.url){try{i=new Request(nu,i);}catch(rq){i=nu;}}}}catch(e){}return of.call(self,i,n);};var oi=self.importScripts;if(oi)self.importScripts=function(){var a=[];for(var j=0;j<arguments.length;j++)a.push(rw(arguments[j]));return oi.apply(self,a);};oi.call(self,"+JSON.stringify(abs)+");})();"],{type:"application/javascript"});return new OW(URL.createObjectURL(b),o);}catch(ex){}}return new OW(ru,o);};window.Worker.prototype=OW.prototype;}}catch(e){}if(('ontouchstart'in window)||navigator.maxTouchPoints>0){var ep=Element.prototype;if(ep&&!ep.requestPointerLock){ep.requestPointerLock=function(){return Promise.resolve();};}if(document&&!document.exitPointerLock){document.exitPointerLock=function(){};}if(ep&&!ep.requestFullscreen){ep.requestFullscreen=function(){if(this.webkitRequestFullscreen){try{this.webkitRequestFullscreen();}catch(e){}}return Promise.resolve();};}if(document&&!document.exitFullscreen){document.exitFullscreen=function(){if(document.webkitExitFullscreen){try{document.webkitExitFullscreen();}catch(e){}}return Promise.resolve();};}var ctxs=[];var OAC=window.AudioContext||window.webkitAudioContext;if(OAC&&!OAC.__pzw){var WAC=function(){var c=arguments.length?new OAC(arguments[0]):new OAC();ctxs.push(c);return c;};WAC.prototype=OAC.prototype;WAC.__pzw=1;if(window.AudioContext)window.AudioContext=WAC;if(window.webkitAudioContext)window.webkitAudioContext=WAC;}var unl=function(){for(var i=0;i<ctxs.length;i++){try{if(ctxs[i]&&ctxs[i].state==="suspended")ctxs[i].resume().catch(function(){});}catch(e){}}};document.addEventListener("touchstart",unl,{passive:true,capture:true});document.addEventListener("touchend",unl,{passive:true,capture:true});document.addEventListener("pointerdown",unl,{passive:true,capture:true});document.addEventListener("click",unl,{passive:true,capture:true});}}catch(e){}})();</script>
+<meta charset="utf-8">
+<title>Paper.io 2</title>
+
+
+<!-- Ultimate Game Stash file--> 
+<!-- For the regularly updating doc go to https://docs.google.com/document/d/1_FmH3BlSBQI7FGgAQL59-ZPe8eCxs35wel6JUyVaG8Q/ -->
+
+
+
+<style type="text/css">#button {
+  display:none;
+}
+.imgb_vis {
+  animation: imgb-animation 7s linear;
+}
+@keyframes imgb-animation {
+  10% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(100px);
+  }
+  90% {
+    transform: translateX(100px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}</style><meta http-equiv="origin-trial" content="A9AxgGSwmnfgzzkyJHILUr3H8nJ/3D+57oAsL4DBt4USlng4jZ0weq+fZtHC/Qwwn6gd4QSa5DzT3OBif+kXVA0AAAB4eyJvcmlnaW4iOiJodHRwczovL2ltYXNkay5nb29nbGVhcGlzLmNvbTo0NDMiLCJmZWF0dXJlIjoiUHJpdmFjeVNhbmRib3hBZHNBUElzIiwiZXhwaXJ5IjoxNjk1MTY3OTk5LCJpc1RoaXJkUGFydHkiOnRydWV9"><meta http-equiv="origin-trial" content="As0hBNJ8h++fNYlkq8cTye2qDLyom8NddByiVytXGGD0YVE+2CEuTCpqXMDxdhOMILKoaiaYifwEvCRlJ/9GcQ8AAAB8eyJvcmlnaW4iOiJodHRwczovL2RvdWJsZWNsaWNrLm5ldDo0NDMiLCJmZWF0dXJlIjoiV2ViVmlld1hSZXF1ZXN0ZWRXaXRoRGVwcmVjYXRpb24iLCJleHBpcnkiOjE3MTk1MzI3OTksImlzU3ViZG9tYWluIjp0cnVlfQ=="><meta http-equiv="origin-trial" content="AymqwRC7u88Y4JPvfIF2F37QKylC04248hLCdJAsh8xgOfe/dVJPV3XS3wLFca1ZMVOtnBfVjaCMTVudWM//5g4AAAB7eyJvcmlnaW4iOiJodHRwczovL3d3dy5nb29nbGV0YWdtYW5hZ2VyLmNvbTo0NDMiLCJmZWF0dXJlIjoiUHJpdmFjeVNhbmRib3hBZHNBUElzIiwiZXhwaXJ5IjoxNjk1MTY3OTk5LCJpc1RoaXJkUGFydHkiOnRydWV9">  <style>html,body,canvas{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none;}#unity-mobile-warning,.unity-mobile-warning{display:none!important;}</style>
+</head><body dir="ltr">
+        <script src="/api/cdn/cdn.jsdelivr.net/gh/bobydob/JSEngine@dcbe63e923bb7f943bf4e1feceb996ddff033f48/build/ppo2/app-new-gm.js" type="text/javascript"></script>
+
+        <div id="game"><canvas class="fadein" id="view" width="987" height="931"></canvas><div id="ui_overlay"></div><div id="ui" class=""><div id="left_side"></div><div class="uibox"><div class="logo"><img src="/api/cdn/cdn.jsdelivr.net/gh/MartinTintin3/melvin-games@e4de505d194355c344977981cdf3b2cfe5075c52/games/paper.io-2/images/logo.png"></div><div class="tips"><div class="tip">Bite enemy tails but don't let them bite yours!</div></div><form class="play"><input type="text" id="nick" name="nick" autocomplete="off" placeholder="Your name" maxlength="12"><button id="play" name="play" class="yellow">PLAY</button></form><div id="adbanner"></div></div><div id="right_side"></div></div><div id="footer"><ul id="lng"><li class="active">EN</li><li class="">RU</li><li class="">TR</li><li class="">SP</li><li class="">FR</li><li class="">NL</li><li class="">PT</li><li class="">DE</li><li class="">IT</li></ul><div id="bottom"><a href="#about">About game</a>&nbsp; &nbsp;<a href="/privacy.php" target="_blank">Privacy policy</a></div></div><div id="overlay"></div></div>
+        <div id="about">
+            <div class="text">
+            <h1>Paper.io 2 online game</h1>
+            <p>
+                Paper.io 2 is a sequel to what might be the most popular mobile
+                game played by people from all around the world. Its simple
+                premise, flawless execution and great optimization made it
+                extremely appealing to both hardcore gamers and regular users
+                who’s devices aren’t always equipped with the latest hardware.
+            </p>
+            <p>
+                At its core this is definitely a casual game: after all, all you
+                need to do is steer a colored square on a blank sheet of paper,
+                covering it with paint, effectively identifying your captured
+                territories. Start a line somewhere outside of your area, make a
+                full circle and whatever you outlined will be yours. The
+                difficult part is avoiding attacks from your enemies – a chunk
+                of land is equally easy to capture for several players, so how
+                the round plays out depends solely on the skills, wit and
+                strategy of everyone involved.
+            </p>
+            <p>
+                To make things even more complicated, Paper.io 2 is also a
+                browser game which allows laptop and desktop users to join the
+                fun wherever they are. Even if you don’t have an internet
+                connection, there is a way for one player to enjoy all the same
+                mechanics, only he or she would be competing with AI. It might
+                be less intense, but is still a great way to kill some time when
+                you’re bored.
+            </p>
+            <p>
+                Among the thousands of IO games this one stands out because of
+                its tight gameplay that combines action with tactics. The fact
+                that the visuals and the play style are inspired by some of the
+                most renowned classic arcade titles helps too. Basically, you
+                can be a stay at home mom, a hardened MMO player or schoolkid in
+                an IT class – chances are, you will enjoy the experience and
+                have fun in multiplayer battles.
+            </p>
+            <p>
+                What started as an indie game became a worldwide phenomenon and
+                Paper.io 2 is its rightful successor. The graphics are still
+                colorful and smooth, the controls are responsive and the
+                gameplay is better than ever, so now is a great time to check it
+                out if you haven’t already!
+            </p>
+            <p>
+                <a href="#close" onclick="document.getElementById('about').style.display ='none'; return false;">
+                    Close window
+                </a>
+            </p>
+        </div>
+        </div>
+
+<script src=""></script> 
+    
+
+<script>gadgets.util.runOnLoadHandlers();</script><script>window.google.csi.tickDl();
+</script><div id="imaContainer" style="position: absolute; z-index: 10000; top: 0px; left: 0px; width: 100%; height: 100%; background-color: rgb(0, 0, 0); visibility: hidden; overflow: hidden;"><video id="imaVideo"></video></div><div id="imaContainer_new" style="position: absolute; z-index: 10000; top: 0px; left: 0px; width: 100%; height: 100%; background-color: rgb(0, 0, 0); visibility: hidden; overflow: hidden;"><video2 id="imaVideo2"></video2></div><div id="sdk__advertisement" style="position: fixed; z-index: 0; top: 0px; left: 0px; width: 100%; height: 100%; transform: translateX(-9999px); background-color: rgba(0, 0, 0, 0.8); opacity: 0; transition: opacity 300ms cubic-bezier(0.55, 0, 0.1, 1) 0s;"><div id="sdk__advertisement_slot" style="position: absolute; background-color: rgb(0, 0, 0); top: 0px; left: 0px; width: 987px; height: 931px;"><div style="position: absolute;"><div style="display: none;"><video title="Advertisement" webkit-playsinline="true" playsinline="true" style="background-color: rgb(0, 0, 0); position: absolute; width: 100%; height: 100%; left: 0px; top: 0px;"></video><div style="position: absolute; width: 100%; height: 100%; left: 0px; top: 0px;"></div></div><div style="display: none;"><video title="Advertisement" webkit-playsinline="true" playsinline="true" style="background-color: rgb(0, 0, 0); position: absolute; width: 100%; height: 100%; left: 0px; top: 0px;"></video><div style="position: absolute; width: 100%; height: 100%; left: 0px; top: 0px;"></div></div><iframe title="Advertisement" style="display: none;"></iframe></div></div></div></body></html>
+</script><link href="/api/cdn/cdn.jsdelivr.net/gh/MartinTintin3/melvin-games@e4de505d194355c344977981cdf3b2cfe5075c52/games/paper.io-2/css/style3.css" rel="stylesheet" type="text/css"><style>
+#right_side { position: absolute; top: 0; bottom: 0; right: 0; width: 220px; height: 200px; z-index: 3; padding-top: 12px; padding-right: 12px; text-align: right;}
+</style>
+        <meta charset="utf-8">
+        <meta content="#2d3331" name="theme-color">
+        <meta content="width=device-width, initial-scale=1, user-scalable=no" name="viewport">
+        
+
+    <script>
